@@ -1,0 +1,38 @@
+<div class="page-header">
+  <div class="page-header-content"><h1 class="page-title"><i class="fas fa-comments"></i> Comments</h1></div>
+  <div class="page-header-actions">
+    <div class="tab-filter">
+      <a href="/admin/comments?status=pending" class="<%= filter==='pending'?'active':'' %>">Pending (<%= counts.pending %>)</a>
+      <a href="/admin/comments?status=approved" class="<%= filter==='approved'?'active':'' %>">Approved (<%= counts.approved %>)</a>
+      <a href="/admin/comments?status=all" class="<%= filter==='all'?'active':'' %>">All (<%= counts.total %>)</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <% if (comments && comments.length > 0) { %>
+  <table class="admin-table">
+    <thead><tr><th>Author</th><th style="width:40%">Comment</th><th>Article</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>
+      <% comments.forEach(function(c) { %>
+      <tr class="<%= !c.is_approved ? 'row-highlight' : '' %>">
+        <td><strong><%= c.author_name %></strong><br><a href="mailto:<%= c.author_email %>" style="font-size:12px;"><%= c.author_email %></a></td>
+        <td style="white-space:pre-wrap;"><%= c.content.length > 300 ? c.content.substring(0, 300) + '…' : c.content %></td>
+        <td><% if (c.article_slug) { %><a href="/article/<%= c.article_slug %>#comments" target="_blank" class="table-link"><%= c.article_title && c.article_title.length > 50 ? c.article_title.substring(0, 50) + '…' : c.article_title %></a><% } else { %>—<% } %></td>
+        <td><span class="status-badge status-<%= c.is_approved ? 'published' : 'submitted' %>"><%= c.is_approved ? 'approved' : 'pending' %></span></td>
+        <td><%= new Date(c.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: '2-digit' }) %></td>
+        <td><div class="table-actions">
+          <% if (!c.is_approved) { %>
+          <form method="POST" action="/admin/comments/<%= c.id %>/approve" style="display:inline"><button type="submit" class="btn-icon btn-icon--success" title="Approve"><i class="fas fa-check"></i></button></form>
+          <% } else { %>
+          <form method="POST" action="/admin/comments/<%= c.id %>/unapprove" style="display:inline"><button type="submit" class="btn-icon" title="Hide"><i class="fas fa-eye-slash"></i></button></form>
+          <% } %>
+          <form method="POST" action="/admin/comments/<%= c.id %>?_method=DELETE" style="display:inline" onsubmit="return confirm('Delete this comment?')"><button type="submit" class="btn-icon btn-icon--danger" title="Delete"><i class="fas fa-trash"></i></button></form>
+        </div></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } else { %>
+  <div class="empty-state"><i class="fas fa-comments"></i><h3>No <%= filter === 'all' ? '' : filter %> comments</h3><p>Reader comments submitted on articles will appear here for review.</p></div>
+  <% } %>
+</div>

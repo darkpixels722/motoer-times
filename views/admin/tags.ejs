@@ -1,0 +1,32 @@
+<div class="page-header"><div class="page-header-content"><h1 class="page-title"><i class="fas fa-tags"></i> Tags</h1></div></div>
+<div class="two-col-layout">
+  <div class="col-left">
+    <div class="card">
+      <div class="card-header"><h3>All Tags</h3></div>
+      <div class="card-body">
+        <div class="tag-cloud-admin">
+          <%if(tags&&tags.length>0){tags.forEach(function(t){%>
+          <div class="tag-cloud-item">
+            <a href="/article/tag/<%=t.slug%>" class="tag-pill" target="_blank"><%=t.name%></a>
+            <span class="tag-count"><%=t.article_count||0%> articles</span>
+            <form method="POST" action="/admin/tags/<%=t.id%>?_method=DELETE" style="display:inline" onsubmit="return confirm('Delete?')">
+              <button type="submit" class="btn-icon btn-icon--danger btn-icon-xs"><i class="fas fa-times"></i></button>
+            </form>
+          </div>
+          <%})}else{%><p class="text-muted">No tags yet.</p><%}%>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-right">
+    <div class="card">
+      <div class="card-header"><h3>Add New Tag</h3></div>
+      <div class="card-body">
+        <form action="/admin/tags" method="POST">
+          <div class="form-group"><label>Tag Name *</label><input type="text" name="name" class="form-control" placeholder="e.g. Electric, SUV, F1..." required></div>
+          <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Tag</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

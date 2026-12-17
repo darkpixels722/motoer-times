@@ -1,0 +1,29 @@
+<div class="page-header">
+  <div class="page-header-content"><h1 class="page-title"><i class="fas fa-rectangle-ad"></i> Advertisements</h1></div>
+  <div class="page-header-actions"><a href="/admin/advertisements/new" class="btn btn-primary"><i class="fas fa-plus"></i> New Ad</a></div>
+</div>
+<div class="card">
+  <%if(ads&&ads.length>0){%>
+  <table class="admin-table">
+    <thead><tr><th>Name</th><th>Position</th><th>Status</th><th>Impressions</th><th>Clicks</th><th>Actions</th></tr></thead>
+    <tbody>
+      <%ads.forEach(function(ad){%>
+      <tr>
+        <td><div style="display:flex;align-items:center;gap:.75rem;"><%if(ad.image_url){%><img src="<%=ad.image_url%>" style="width:60px;height:40px;object-fit:cover;border-radius:4px;"><%}%><strong><%=ad.name%></strong></div></td>
+        <td><span class="badge"><%=ad.position%></span></td>
+        <td><span class="status-badge <%=ad.is_active?'status-published':'status-draft'%>"><%=ad.is_active?'Active':'Inactive'%></span></td>
+        <td><%=(ad.impressions||0).toLocaleString('en-US')%></td>
+        <td><%=(ad.clicks||0).toLocaleString('en-US')%></td>
+        <td>
+          <div class="table-actions">
+            <a href="/admin/advertisements/<%=ad.id%>/edit" class="btn-icon"><i class="fas fa-pen"></i></a>
+            <form method="POST" action="/admin/advertisements/<%=ad.id%>/toggle" style="display:inline"><button type="submit" class="btn-icon <%=ad.is_active?'btn-icon--warning':'btn-icon--success'%>"><i class="fas fa-<%=ad.is_active?'pause':'play'%>"></i></button></form>
+            <form method="POST" action="/admin/advertisements/<%=ad.id%>?_method=DELETE" style="display:inline" onsubmit="return confirm('Delete?')"><button type="submit" class="btn-icon btn-icon--danger"><i class="fas fa-trash"></i></button></form>
+          </div>
+        </td>
+      </tr>
+      <%})%>
+    </tbody>
+  </table>
+  <%}else{%><div class="empty-state"><i class="fas fa-rectangle-ad"></i><h3>No advertisements</h3><a href="/admin/advertisements/new" class="btn btn-primary">Create First Ad</a></div><%}%>
+</div>

@@ -1,0 +1,342 @@
+<!-- Upload Loading Overlay -->
+<div id="uploadOverlay" style="display:none;position:fixed;inset:0;background:rgba(244,245,247,0.9);z-index:9999;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(6px);">
+  <div style="background:#fff;border:1px solid #E2E5EA;border-radius:16px;padding:2.5rem 3rem;text-align:center;max-width:420px;width:90%;box-shadow:0 24px 64px rgba(16,24,40,0.15);">
+    <div style="width:64px;height:64px;border:4px solid #E2E5EA;border-top-color:#e53e3e;border-radius:50%;animation:uploadSpin 0.8s linear infinite;margin:0 auto 1.5rem;"></div>
+    <h3 style="color:#1F2430;margin:0 0 0.5rem;font-size:1.25rem;font-weight:700;">Uploading Image…</h3>
+    <p style="color:#5F6B7A;margin:0 0 1.5rem;font-size:0.9rem;">Please wait while your image is being uploaded. Do not close or refresh the page.</p>
+    <div style="background:rgba(255,255,255,0.08);border-radius:999px;height:6px;overflow:hidden;">
+      <div id="uploadProgressBar" style="height:100%;width:0%;background:linear-gradient(90deg,#e53e3e,#fc8181);border-radius:999px;transition:width 0.3s ease;"></div>
+    </div>
+    <p id="uploadProgressText" style="color:rgba(255,255,255,0.4);font-size:0.78rem;margin:0.6rem 0 0;">Uploading…</p>
+  </div>
+</div>
+<style>
+@keyframes uploadSpin{to{transform:rotate(360deg)}}
+</style>
+<div class="page-header">
+  <div class="page-header-content">
+    <h1 class="page-title"><i class="fas fa-<%= typeof article!=='undefined'&&article?'pen':'plus-circle' %>"></i> <%= typeof article!=='undefined'&&article?'Edit Article':'New Article' %></h1>
+  </div>
+  <div class="page-header-actions"><a href="/admin/articles" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a></div>
+</div>
+<form action="<%= typeof article!=='undefined'&&article?'/admin/articles/'+article.id+'/edit':'/admin/articles/new' %>" method="POST" enctype="multipart/form-data" class="article-form" id="articleForm">
+  <div class="article-form-layout">
+    <div class="article-form-main">
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-body">
+          <div class="form-group">
+            <label for="title">Article Title *</label>
+            <input type="text" id="title" name="title" class="form-control form-control-lg" value="<%= typeof article!=='undefined'&&article?article.title:'' %>" placeholder="Enter a compelling headline..." required>
+          </div>
+          <div class="form-group">
+            <label for="subtitle">Subtitle / Deck</label>
+            <input type="text" id="subtitle" name="subtitle" class="form-control" value="<%= typeof article!=='undefined'&&article?(article.subtitle||''):'' %>" placeholder="A brief supporting headline...">
+          </div>
+          <div class="form-group">
+            <label for="slug">URL Slug</label>
+            <div class="input-prefix-group">
+              <span class="input-prefix">/article/</span>
+              <input type="text" id="slug" name="slug" class="form-control" value="<%= typeof article!=='undefined'&&article?article.slug:'' %>" placeholder="auto-generated-from-title">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="excerpt">Excerpt / Summary</label>
+            <textarea id="excerpt" name="excerpt" class="form-control" rows="3"><%= typeof article!=='undefined'&&article?(article.excerpt||''):'' %></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header"><h3>Article Content *</h3></div>
+        <div class="card-body" style="padding-bottom:0;">
+          <div id="quill-editor" style="min-height:400px;"></div>
+          <input type="hidden" id="content" name="content" value="">
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header"><h3><i class="fas fa-search"></i> SEO Settings</h3></div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="seo_title">SEO Title</label>
+            <input type="text" id="seo_title" name="seo_title" class="form-control" value="<%= typeof article!=='undefined'&&article?(article.seo_title||''):'' %>" maxlength="80">
+          </div>
+          <div class="form-group">
+            <label for="seo_description">Meta Description</label>
+            <textarea id="seo_description" name="seo_description" class="form-control" rows="3" maxlength="200"><%= typeof article!=='undefined'&&article?(article.seo_description||''):'' %></textarea>
+          </div>
+          <div class="form-group">
+            <label for="seo_keywords">Keywords</label>
+            <input type="text" id="seo_keywords" name="seo_keywords" class="form-control" value="<%= typeof article!=='undefined'&&article?(article.seo_keywords||''):'' %>">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="article-form-sidebar">
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header"><h3>Publish</h3></div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="status">Status</label>
+            <select id="status" name="status" class="form-control">
+              <option value="draft" <%=typeof article!=='undefined'&&article&&article.status==='draft'?'selected':''%>>Draft</option>
+              <option value="submitted" <%=typeof article!=='undefined'&&article&&article.status==='submitted'?'selected':''%>>Submit for Review</option>
+              <%if(user&&user.role==='super_admin'){%>
+              <option value="approved" <%=typeof article!=='undefined'&&article&&article.status==='approved'?'selected':''%>>Approved</option>
+              <option value="published" <%=typeof article!=='undefined'&&article&&article.status==='published'?'selected':''%>>Published</option>
+              <%}%>
+            </select>
+          </div>
+          <div class="form-group">
+            <label><span class="checkbox-label"><input type="checkbox" name="is_featured" value="on" <%=typeof article!=='undefined'&&article&&article.is_featured?'checked':''%>> Mark as Featured</span></label>
+          </div>
+          <div class="form-group">
+            <label><span class="checkbox-label"><input type="checkbox" name="is_trending" value="on" <%=typeof article!=='undefined'&&article&&article.is_trending?'checked':''%>> Mark as Trending</span></label>
+          </div>
+          <div class="form-group">
+            <label><span class="checkbox-label"><input type="checkbox" name="is_breaking" value="on" <%=typeof article!=='undefined'&&article&&article.is_breaking?'checked':''%>> Breaking News</span></label>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%"><i class="fas fa-save"></i> Save Article</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="card-header"><h3>Details</h3></div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="category_id">Category</label>
+            <select id="category_id" name="category_id" class="form-control">
+              <option value="">Select Category</option>
+              <%if(typeof categories!=='undefined'){categories.forEach(function(c){%><option value="<%=c.id%>" <%=typeof article!=='undefined'&&article&&article.category_id==c.id?'selected':''%>><%=c.name%></option><%})}%>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="author_id">Author</label>
+            <select id="author_id" name="author_id" class="form-control">
+              <option value="">Select Author</option>
+              <%if(typeof authors!=='undefined'){authors.forEach(function(a){%><option value="<%=a.id%>" <%=typeof article!=='undefined'&&article&&article.author_id==a.id?'selected':''%>><%=a.name%></option><%})}%>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tags">Tags</label>
+            <div style="max-height:140px;overflow-y:auto;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px;">
+              <%if(typeof tags!=='undefined'&&tags&&tags.length>0){tags.forEach(function(t){%>
+              <label style="display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font-weight:normal;">
+                <input type="checkbox" name="tags" value="<%=t.id%>" <%=(typeof selectedTags!=='undefined'&&selectedTags.map(String).indexOf(String(t.id))>-1)?'checked':''%>>
+                <span style="font-size:0.85rem;"><%=t.name%></span>
+              </label>
+              <%})}else{%>
+              <p style="color:var(--admin-text-dim);font-size:0.85rem;margin:0;">No tags available. <a href="/admin/tags" target="_blank">Create tags</a></p>
+              <%}%>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reading_time">Reading Time (min)</label>
+            <input type="number" id="reading_time" name="reading_time" class="form-control" value="<%= typeof article!=='undefined'&&article?(article.reading_time||5):5 %>" min="1" max="60">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3><i class="fas fa-image" style="color:var(--admin-primary);"></i> Featured Image</h3></div>
+        <div class="card-body">
+          <div id="imgPreviewWrap" style="<%=typeof article!=='undefined'&&article&&article.featured_image?'':'display:none;'%>margin-bottom:1rem;">
+            <div class="admin-img-preview">
+              <img id="imgPreview" src="<%=typeof article!=='undefined'&&article&&article.featured_image?article.featured_image:''%>" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;" onerror="this.closest('#imgPreviewWrap').style.display='none'">
+              <button type="button" class="admin-img-preview-remove" id="removeImgBtn" title="Remove image"><i class="fas fa-times"></i></button>
+            </div>
+          </div>
+          <label for="featuredImageInput" class="admin-upload-area" id="uploadArea" style="cursor:pointer;display:block;margin-bottom:10px;">
+            <i class="fas fa-cloud-upload-alt" style="font-size:2rem;color:var(--admin-primary);display:block;margin-bottom:6px;"></i>
+            <p style="margin:0 0 4px;font-weight:600;color:var(--admin-text);">Click to choose image or drag &amp; drop</p>
+            <p style="font-size:11px;color:var(--admin-text-dim);margin:0 0 10px;">JPG, PNG, WEBP — max 10MB</p>
+            <span class="btn btn-outline btn-sm" style="pointer-events:none;"><i class="fas fa-folder-open"></i> Browse Files</span>
+          </label>
+          <input type="file" name="featured_image" id="featuredImageInput" accept="image/*" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;opacity:0;">
+          <button type="button" class="btn btn-outline" id="btnTriggerUpload" style="width:100%;font-size:0.85rem;margin-bottom:10px;"><i class="fas fa-upload"></i> Select Image from Computer</button>
+          <div class="form-group" style="margin-top:14px;">
+            <label>Alt Text</label>
+            <input type="text" name="featured_image_alt" class="form-control" value="<%= typeof article!=='undefined'&&article?(article.featured_image_alt||''):'' %>" placeholder="Descriptive alt text for accessibility">
+          </div>
+          <div class="form-group">
+            <label>Caption</label>
+            <input type="text" name="featured_image_caption" class="form-control" value="<%= typeof article!=='undefined'&&article?(article.featured_image_caption||''):'' %>" placeholder="Optional image caption">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+<link rel="stylesheet" href="<%= asset('/vendor/quill/quill.snow.css') %>">
+<script src="<%= asset('/vendor/quill/quill.min.js') %>"></script>
+<script>
+  let quill = null;
+  try {
+    if (typeof Quill !== 'undefined') {
+      quill = new Quill('#quill-editor', {
+        theme: 'snow',
+        modules: { toolbar: [[{header:[1,2,3,4,false]}],['bold','italic','underline','strike'],[{color:[]},{background:[]}],[{list:'ordered'},{list:'bullet'}],[{align:[]}],['link','image','video'],['blockquote','code-block'],['clean']] },
+        placeholder: 'Write your article content here...'
+      });
+      <% if(typeof article!=='undefined'&&article&&article.content){ %>
+        quill.root.innerHTML = <%- safeJson(article.content) %>;
+      <% } %>
+    }
+  } catch (err) {
+    console.warn('Quill editor initialization skipped or failed:', err);
+  }
+
+  // Image preview on file select
+  const featuredImgInput = document.getElementById('featuredImageInput');
+  const imgPreviewWrap = document.getElementById('imgPreviewWrap');
+  const imgPreview = document.getElementById('imgPreview');
+  const uploadArea = document.getElementById('uploadArea');
+  const removeImgBtn = document.getElementById('removeImgBtn');
+  const btnTriggerUpload = document.getElementById('btnTriggerUpload');
+
+  if (btnTriggerUpload && featuredImgInput) {
+    btnTriggerUpload.addEventListener('click', function(e) {
+      e.preventDefault();
+      featuredImgInput.click();
+    });
+  }
+
+  if (featuredImgInput) {
+    featuredImgInput.addEventListener('change', function() {
+      if (this.files && this.files[0]) {
+        const file = this.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          if (imgPreview) {
+            imgPreview.src = e.target.result;
+            imgPreview.style.display = 'block';
+          }
+          if (imgPreviewWrap) imgPreviewWrap.style.display = 'block';
+          if (uploadArea) {
+            uploadArea.innerHTML = '<i class="fas fa-check-circle" style="font-size:2rem;color:var(--admin-success);display:block;margin-bottom:6px;"></i><p style="color:var(--admin-success);font-weight:600;margin:0 0 4px;">Image selected: ' + file.name + '</p><p style="font-size:11px;color:var(--admin-text-dim);margin:0;">' + Math.round(file.size / 1024) + ' KB — Click to change</p>';
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+  }
+
+  // Drag and drop on upload area
+  if (uploadArea && featuredImgInput) {
+    uploadArea.addEventListener('dragover', function(e) { e.preventDefault(); this.classList.add('dragover'); });
+    uploadArea.addEventListener('dragleave', function() { this.classList.remove('dragover'); });
+    uploadArea.addEventListener('drop', function(e) {
+      e.preventDefault(); this.classList.remove('dragover');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        featuredImgInput.files = e.dataTransfer.files;
+        featuredImgInput.dispatchEvent(new Event('change'));
+      }
+    });
+  }
+
+  if (removeImgBtn) {
+    removeImgBtn.addEventListener('click', function() {
+      if (imgPreviewWrap) imgPreviewWrap.style.display = 'none';
+      if (imgPreview) imgPreview.src = '';
+      if (featuredImgInput) featuredImgInput.value = '';
+      if (uploadArea) {
+        uploadArea.innerHTML = '<i class="fas fa-cloud-upload-alt" style="font-size:2rem;color:var(--admin-primary);display:block;margin-bottom:6px;"></i><p style="margin:0 0 4px;font-weight:600;color:var(--admin-text);">Click to choose image or drag &amp; drop</p><p style="font-size:11px;color:var(--admin-text-dim);margin:0 0 10px;">JPG, PNG, WEBP — max 10MB</p><span class="btn btn-outline btn-sm" style="pointer-events:none;"><i class="fas fa-folder-open"></i> Browse Files</span>';
+      }
+    });
+  }
+
+  document.getElementById('articleForm').addEventListener('submit', function(e) {
+    // Sync Quill content to hidden input
+    if (quill) {
+      document.getElementById('content').value = quill.root.innerHTML;
+    }
+
+    const fileInput = document.getElementById('featuredImageInput');
+    const overlay = document.getElementById('uploadOverlay');
+    const progressBar = document.getElementById('uploadProgressBar');
+    const progressText = document.getElementById('uploadProgressText');
+    const saveBtn = document.querySelector('#articleForm button[type="submit"]');
+
+    // Show upload overlay
+    if (overlay) overlay.style.display = 'flex';
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving…';
+    }
+
+    // Use XHR for upload so we can track progress and handle errors safely
+    e.preventDefault();
+    let pct = 0;
+    const interval = setInterval(function() {
+      if (pct < 75) {
+        pct += Math.random() * 8 + 2;
+        if (pct > 75) pct = 75;
+        if (progressBar) progressBar.style.width = pct + '%';
+        if (progressText) progressText.textContent = (fileInput && fileInput.files && fileInput.files.length > 0 ? 'Uploading image… ' : 'Saving article… ') + Math.round(pct) + '%';
+      }
+    }, 250);
+
+    const formData = new FormData(this);
+    const form = this;
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.addEventListener('progress', function(ev) {
+      if (ev.lengthComputable) {
+        clearInterval(interval);
+        const real = Math.round((ev.loaded / ev.total) * 90);
+        if (progressBar) progressBar.style.width = real + '%';
+        if (progressText) progressText.textContent = 'Uploading image… ' + real + '%';
+      }
+    });
+
+    xhr.addEventListener('load', function() {
+      clearInterval(interval);
+      if (xhr.status >= 200 && xhr.status < 400) {
+        if (progressBar) progressBar.style.width = '100%';
+        if (progressText) progressText.textContent = 'Saved successfully! Loading…';
+        
+        let redirectTarget = '/admin/articles';
+        try {
+          const resp = JSON.parse(xhr.responseText);
+          if (resp && resp.redirectUrl) redirectTarget = resp.redirectUrl;
+        } catch (e) {
+          if (xhr.responseURL) redirectTarget = xhr.responseURL;
+        }
+
+        setTimeout(function() {
+          window.location.href = redirectTarget;
+        }, 500);
+      } else {
+        // Error handling
+        if (overlay) overlay.style.display = 'none';
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Article';
+        }
+        let msg = 'Failed with status ' + xhr.status;
+        try {
+          const resp = JSON.parse(xhr.responseText);
+          if (resp && resp.error) msg = resp.error;
+        } catch(e) {}
+        alert('Could not save article: ' + msg);
+      }
+    });
+
+    xhr.addEventListener('error', function() {
+      clearInterval(interval);
+      if (overlay) overlay.style.display = 'none';
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fas fa-save"></i> Save Article';
+      }
+      alert('Upload failed due to connection error. Please try again.');
+    });
+
+    xhr.open('POST', form.action);
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    xhr.send(formData);
+  });
+  // Only auto-generate the slug for new articles, so editing a title never changes a live URL
+  if (document.getElementById('slug').value) document.getElementById('slug').dataset.manual = 'true';
+  document.getElementById('title').addEventListener('input', function() {
+    const slug = document.getElementById('slug');
+    if (!slug.dataset.manual) slug.value = this.value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  });
+  document.getElementById('slug').addEventListener('input', function() { this.dataset.manual = 'true'; });
+</script>

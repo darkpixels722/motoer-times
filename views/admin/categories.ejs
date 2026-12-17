@@ -1,0 +1,78 @@
+<div class="page-header">
+  <div class="page-header-content">
+    <h1 class="page-title"><i class="fas fa-folder"></i> Categories</h1>
+    <p class="page-subtitle">Categories appear in the site menu in the order below. Hidden categories are removed from the menu.</p>
+  </div>
+</div>
+<div class="<%= isSuperAdmin ? 'two-col-layout' : '' %>">
+  <div class="col-left">
+    <div class="card">
+      <div class="card-header"><h3>All Categories (<%= categories.length %>)</h3></div>
+      <table class="admin-table">
+        <thead><tr><th>Order</th><th>Name</th><th>Slug</th><th>Published</th><th>Menu</th><th>Status</th><% if (isSuperAdmin) { %><th>Actions</th><% } %></tr></thead>
+        <tbody>
+          <% if (categories.length > 0) { categories.forEach(function(c) { %>
+          <tr class="<%= editCat && editCat.id === c.id ? 'row-highlight' : '' %>">
+            <td class="text-muted"><%= c.sort_order %></td>
+            <td><span class="cat-icon" style="background:<%= c.color %>20;color:<%= c.color %>"><i class="fas fa-<%= c.icon || 'newspaper' %>"></i></span><strong><%= c.name %></strong></td>
+            <td><a href="/category/<%= c.slug %>" target="_blank" class="table-link"><code>/<%= c.slug %></code></a></td>
+            <td><%= c.article_count || 0 %></td>
+            <td><%- c.show_in_nav !== false ? '<i class="fas fa-check text-success"></i>' : '<span class="text-muted">—</span>' %></td>
+            <td><span class="status-badge <%= c.is_active ? 'status-active' : 'status-inactive' %>"><%= c.is_active ? 'Visible' : 'Hidden' %></span></td>
+            <% if (isSuperAdmin) { %>
+            <td><div class="table-actions">
+              <a href="/admin/categories/<%= c.id %>/edit" class="btn-icon" title="Edit"><i class="fas fa-pen"></i></a>
+              <form method="POST" action="/admin/categories/<%= c.id %>?_method=DELETE" onsubmit="return confirm('Delete this category? Its articles will stay but become uncategorised.')"><button type="submit" class="btn-icon btn-icon--danger" title="Delete"><i class="fas fa-trash"></i></button></form>
+            </div></td>
+            <% } %>
+          </tr>
+          <% }) } else { %><tr><td colspan="7" class="text-center text-muted">No categories yet.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% if (isSuperAdmin) { %>
+  <div class="col-right">
+    <div class="card">
+      <div class="card-header"><h3><i class="fas <%= editCat ? 'fa-pen' : 'fa-plus' %>"></i> <%= editCat ? 'Edit Category' : 'New Category' %></h3></div>
+      <div class="card-body">
+        <form action="<%= editCat ? '/admin/categories/' + editCat.id + '?_method=PUT' : '/admin/categories' %>" method="POST">
+          <div class="form-group"><label for="cat_name">Name *</label><input type="text" id="cat_name" name="name" class="form-control" value="<%= editCat ? editCat.name : '' %>" required></div>
+          <div class="form-group">
+            <label for="cat_slug">URL Slug</label>
+            <input type="text" id="cat_slug" name="slug" class="form-control" value="<%= editCat ? editCat.slug : '' %>" placeholder="generated from name">
+            <% if (editCat) { %><span class="form-hint">Changing this changes the category's web address.</span><% } %>
+          </div>
+          <div class="form-group"><label for="cat_desc">Description</label><textarea id="cat_desc" name="description" class="form-control" rows="3"><%= editCat ? (editCat.description || '') : '' %></textarea></div>
+          <div class="form-group">
+            <label>Icon</label>
+            <% const icons = ['newspaper','car','motorcycle','bolt','star','flag-checkered','microchip','industry','calendar-days','lightbulb','wrench','truck','gauge-high','trophy','road','charging-station','screwdriver-wrench','gas-pump','truck-pickup','bus','helmet-safety','shield-halved','globe','tag','video']; const curIcon = editCat ? (editCat.icon || 'newspaper') : 'newspaper'; %>
+            <div class="icon-picker" id="iconPicker">
+              <% icons.forEach(function(ic) { %><label class="icon-option <%= curIcon === ic ? 'active' : '' %>" title="<%= ic %>"><input type="radio" name="icon" value="<%= ic %>" <%= curIcon === ic ? 'checked' : '' %>><i class="fas fa-<%= ic %>"></i></label><% }) %>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label for="cat_color">Color</label><input type="color" id="cat_color" name="color" class="form-control" style="height:44px;padding:4px;" value="<%= editCat ? (editCat.color || '#e63946') : '#e63946' %>"></div>
+            <div class="form-group"><label for="cat_sort">Menu Order</label><input type="number" id="cat_sort" name="sort_order" class="form-control" value="<%= editCat ? editCat.sort_order : categories.length + 1 %>"></div>
+          </div>
+          <div class="form-group"><label class="checkbox-label"><input type="checkbox" name="show_in_nav" value="1" <%= !editCat || editCat.show_in_nav !== false ? 'checked' : '' %>> Show in the site menu</label></div>
+          <% if (editCat) { %>
+          <div class="form-group"><label class="checkbox-label"><input type="checkbox" name="is_active" value="1" <%= editCat.is_active ? 'checked' : '' %>> Visible on the website</label></div>
+          <% } %>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> <%= editCat ? 'Save Changes' : 'Create Category' %></button>
+            <% if (editCat) { %><a href="/admin/categories" class="btn btn-ghost">Cancel</a><% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<script>
+  var picker = document.getElementById('iconPicker');
+  if (picker) picker.addEventListener('change', function () {
+    picker.querySelectorAll('.icon-option').forEach(function (l) { l.classList.toggle('active', l.querySelector('input').checked); });
+  });
+</script>

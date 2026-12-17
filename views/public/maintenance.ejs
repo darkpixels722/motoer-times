@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title><%= title %></title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #F4F3EF; color: #1C1C1C; text-align: center; padding: 24px; box-sizing: border-box; }
+    .card { max-width: 520px; }
+    .logo { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+    .logo-icon { width: 48px; height: 48px; border-radius: 10px; color: #fff; background: linear-gradient(135deg, #D4A017, #E63946); display: grid; place-items: center; font-weight: 800; letter-spacing: 1px; }
+    h1 { font-size: clamp(26px, 5vw, 38px); margin: 0 0 12px; letter-spacing: 1px; }
+    p { color: #5F5F5F; line-height: 1.6; font-size: 16px; margin: 0 0 24px; }
+    .bar { height: 4px; width: 160px; margin: 0 auto; border-radius: 4px; background: #E4E2DC; overflow: hidden; }
+    .bar::after { content: ''; display: block; height: 100%; width: 40%; background: #D4A017; animation: slide 1.4s ease-in-out infinite; }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo"><span class="logo-icon">MT</span><strong style="font-size:22px;letter-spacing:2px;"><%= settings.site_name.toUpperCase() %></strong></div>
+    <h1>We'll be right back</h1>
+    <p><%= settings.maintenance_message %></p>
+    <div class="bar" aria-hidden="true"></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<%
+  const on = (k) => s[k] !== 'false';
+  const toggle = (name, label, hint) => `
+    <label class="setting-toggle">
+      <span class="setting-toggle-text"><strong>${label}</strong>${hint ? `<small>${hint}</small>` : ''}</span>
+      <span class="admin-switch"><input type="checkbox" name="${name}" value="true" ${on(name) ? 'checked' : ''}><span class="admin-switch-slider"></span></span>
+    </label>`;
+  const tabs = [
+    ['general', 'fa-sliders', 'General'],
+    ['appearance', 'fa-palette', 'Appearance'],
+    ['homepage', 'fa-house', 'Homepage'],
+    ['articles', 'fa-newspaper', 'Articles'],
+    ['seo', 'fa-code', 'SEO & Code'],
+    ['performance', 'fa-rocket', 'Performance'],
+    ['maintenance', 'fa-triangle-exclamation', 'Maintenance'],
+    ['social', 'fa-share-nodes', 'Social'],
+  ];
+%>
+<div class="page-header">
+  <div class="page-header-content">
+    <h1 class="page-title"><i class="fas fa-gear"></i> Website Settings</h1>
+    <p class="page-subtitle">Everything about how the public site looks and behaves. Changes go live the moment you save.</p>
+  </div>
+  <div class="page-header-actions"><a href="/" target="_blank" class="btn btn-outline"><i class="fas fa-arrow-up-right-from-square"></i> View Site</a></div>
+</div>
+
+<div class="settings-tabs" role="tablist">
+  <% tabs.forEach(([key, icon, label]) => { %>
+  <a href="/admin/settings?tab=<%= key %>" class="settings-tab <%= activeTab === key ? 'active' : '' %>" role="tab" aria-selected="<%= activeTab === key %>" data-tab="<%= key %>"><i class="fas <%= icon %>"></i><span><%= label %></span></a>
+  <% }) %>
+</div>
+
+<div class="settings-panels">
+
+  <!-- ─── General ─────────────────────────────────────────────────────── -->
+  <section class="card settings-panel" data-panel="general" <%= activeTab !== 'general' ? 'hidden' : '' %>>
+    <form action="/admin/settings" method="POST" class="card-body"><input type="hidden" name="tab" value="general">
+      <h3 class="section-title">Identity</h3>
+      <div class="form-row">
+        <div class="form-group"><label for="site_name">Site Name</label><input type="text" id="site_name" name="site_name" class="form-control" value="<%= s.site_name %>" required maxlength="100"></div>
+        <div class="form-group"><label for="site_tagline">Tagline</label><input type="text" id="site_tagline" name="site_tagline" class="form-control" value="<%= s.site_tagline %>" maxlength="160"></div>
+      </div>
+      <div class="form-group">
+        <label for="site_description">Site Description</label>
+        <textarea id="site_description" name="site_description" class="form-control" rows="3" maxlength="600"><%= s.site_description %></textarea>
+        <span class="form-hint">Used as the homepage description in Google and in the footer.</span>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label for="footer_text">Footer Text</label><input type="text" id="footer_text" name="footer_text" class="form-control" value="<%= s.footer_text %>"></div>
+        <div class="form-group"><label for="site_url">Public URL</label><input type="url" id="site_url" name="site_url" class="form-control" value="<%= s.site_url %>" placeholder="https://www.example.com"><span class="form-hint">Used in share links and the sitemap (leave empty to auto-detect).</span></div>
+      </div>
+      <h3 class="section-title">Contact Details</h3>
+      <div class="form-row">
+        <div class="form-group"><label for="site_email">Contact Email</label><input type="email" id="site_email" name="site_email" class="form-control" value="<%= s.site_email %>"></div>
+        <div class="form-group"><label for="site_phone">Phone</label><input type="text" id="site_phone" name="site_phone" class="form-control" value="<%= s.site_phone %>"></div>
+      </div>
+      <div class="form-group"><label for="site_address">Address</label><input type="text" id="site_address" name="site_address" class="form-control" value="<%= s.site_address %>"></div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save General</button></div>
+    </form>
+  </section>
+
+  <!-- ─── Appearance ──────────────────────────────────────────────────── -->
+  <section class="card settings-panel" data-panel="appearance" <%= activeTab !== 'appearance' ? 'hidden' : '' %>>
+    <form action="/admin/settings" method="POST" class="card-body"><input type="hidden" name="tab" value="appearance">
+      <h3 class="section-title">Theme</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="accent_color">Accent Colour</label>
+          <div class="color-field"><input type="color" id="accent_color" name="accent_color" value="<%= s.accent_color %>"><code><%= s.accent_color %></code></div>
+          <span class="form-hint">Gold by default. Buttons, highlights and section bars use this colour.</span>
+        </div>
+      </div>
+      <div class="toggle-grid">
+        <%- toggle('show_breaking_bar', 'Breaking news ticker', 'The red bar above the header (items are managed in Homepage Control).') %>
+        <%- toggle('show_language_switcher', 'Tamil / English switcher', 'Google Translate loads only when a reader picks Tamil.') %>
+        <%- toggle('show_category_chips', 'Category chips on mobile', 'A swipeable row of categories under the header on phones and tablets.') %>
+        <%- toggle('show_newsletter_section', 'Newsletter banner above footer', 'The gold “Stay in the fast lane” block on every page.') %>
+      </div>
+      <h3 class="section-title">Navigation</h3>
+      <div class="form-group">
+        <label for="nav_max_items">Categories in the main menu</label>
+        <input type="number" id="nav_max_items" name="nav_max_items" class="form-control" value="<%= s.nav_max_items %>" min="3" max="12" style="max-width:120px;">
+        <span class="form-hint">The rest move into the “More” dropdown. Tick “Show in menu” on each category to include it, and reorder them under Categories.</span>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Appearance</button></div>
+    </form>
+  </section>
+
+  <!-- ─── Homepage ────────────────────────────────────────────────────── -->
+  <section class="card settings-panel" data-panel="homepage" <%= activeTab !== 'homepage' ? 'hidden' : '' %>>
+    <form action="/admin/settings" method="POST" class="card-body"><input type="hidden" name="tab" value="homepage">
+      <p class="form-hint" style="margin:0 0 18px;">Pick which stories lead the page under <a href="/admin/homepage">Homepage Control</a>. These options control how much of everything else is shown.</p>
+      <div class="form-row">
+        <div class="form-group"><label for="home_latest_count">Latest news articles</label><input type="number" id="home_latest_count" name="home_latest_count" class="form-control" value="<%= s.home_latest_count %>" min="3" max="24"><span class="form-hint">3 per row looks best (6, 9 or 12).</span></div>
+        <div class="form-group"><label for="home_trending_count">Trending stories in sidebar</label><input type="number" id="home_trending_count" name="home_trending_count" class="form-control" value="<%= s.home_trending_count %>" min="3" max="10"></div>
+      </div>
+      <h3 class="section-title">Category sections</h3>
+      <div class="form-group">
+        <label>Sections shown below the latest news (in order)</label>
+        <% const chosen = String(s.home_sections || '').split(',').map(x => x.trim()).filter(Boolean); %>
+        <div class="section-picker" id="sectionPicker">
+          <% chosen.forEach(slug => { const c = categoryOptions.find(o => o.slug === slug); if (!c) return; %>
+          <label class="section-chip" style="--chip:<%= c.color %>"><input type="checkbox" value="<%= c.slug %>" checked><span><%= c.name %></span></label>
+          <% }) %>
+          <% categoryOptions.filter(o => !chosen.includes(o.slug)).forEach(c => { %>
+          <label class="section-chip" style="--chip:<%= c.color %>"><input type="checkbox" value="<%= c.slug %>"><span><%= c.name %></span></label>
+          <% }) %>
+        </div>
+        <input type="hidden" name="home_sections" id="home_sections" value="<%= s.home_sections %>">
+        <span class="form-hint">Click to toggle. Sections appear in the order you tick them; untick everything to hide category sections.</span>
+      </div>
+      <div class="form-group">
+        <label for="home_section_count">Articles per section</label>
+        <input type="number" id="home_section_count" name="home_section_count" class="form-control" value="<%= s.home_section_count %>" min="2" max="8" style="max-width:120px;">
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Homepage</button></div>
+    </form>
+  </section>
+
+  <!-- ─── Articles ────────────────────────────────────────────────────── -->
+  <section class="card settings-panel" data-panel="articles" <%= activeTab !== 'articles' ? 'hidden' : '' %>>
+    <form action="/admin/settings" method="POST" class="card-body"><input type="hidden" name="tab" value="articles">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="articles_per_page">Articles per page</label>
+          <input type="number" id="articles_per_page" name="articles_per_page" class="form-control" value="<%= s.articles_per_page %>" min="4" max="50">
+          <span class="form-hint">Category, tag, author and search pages (4–50).</span>
+        </div>
+        <div class="form-group">
+          <label for="related_count">Related articles under each story</label>
+          <input type="number" id="related_count" name="related_count" class="form-control" value="<%= s.related_count %>" min="0" max="8">
+          <span class="form-hint">0 hides the block.</span>
+        </div>
+      </div>
+      <div class="toggle-grid">
+        <%- toggle('enable_comments', 'Reader comments', 'New comments always wait for approval under Comments.') %>
+        <%- toggle('show_reading_time', 'Reading time', '“5 min read” on cards and articles.') %>
+        <%- toggle('show_view_counts', 'View counts', 'Show how many times a story has been read.') %>
+        <%- toggle('show_author_bio', 'Author bio box', 'Author photo and bio at the end of each article.') %>
+        <%- toggle('show_share_buttons', 'Share buttons', 'Facebook, X, WhatsApp and copy-link.') %>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Articles</button></div>
+    </form>
+  </section>
+
+  <!-- ─── SEO & Code ──────────────────────────────────────────────────── -->
+  <section class="card settings-panel" data-panel="seo" <%= activeTab !== 'seo' ? 'hidden' : '' %>>
+    <form action="/admin/settings" method="POST" class="card-body"><input type="hidden" name="tab" value="seo">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="google_analytics_id">Google Analytics ID</label>
+          <input type="text" id="google_analytics_id" name="google_analytics_id" class="form-control" value="<%= s.google_analytics_id %>" placeholder="G-XXXXXXXXXX" pattern="G-[A-Z0-9]+">
+          <span class="form-hint">Leave empty to turn tracking off.</span>
+        </div>
+        <div class="form-group">
+          <label for="google_site_verification">Google Search Console verification</label>
+          <input type="text" id="google_site_verification" name="google_site_verification" class="form-control" value="<%= s.google_site_verification %>" placeholder="content value of the meta tag">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="default_og_image">Default social share image</label>
+        <input type="url" id="default_og_image" name="default_og_image" class="form-control" value="<%= s.default_og_image %>" placeholder="https://res.cloudinary.com/…/share.jpg">
+        <span class="form-hint">Shown when a page has no featured image (1200×630 works best). Upload one in Media Library and paste its URL.</span>
+      </div>
+      <h3 class="section-title">Custom code</h3>
+      <div class="form-group">
+        <label for="custom_head_code">Extra &lt;head&gt; code</label>
+        <textarea id="custom_head_code" name="custom_head_code" class="form-control code" rows="5" spellcheck="false" placeholder="<meta …> or <script …> tags, e.g. Search Console, Pinterest, AdSense"><%= s.custom_head_code %></textarea>
+      </div>
+      <div class="form-group">
+        <label for="custom_footer_code">Extra code before &lt;/body&gt;</label>
+        <textarea id="custom_footer_code" name="custom_footer_code" class="form-control code" rows="5" spellcheck="false" placeholder="Chat widgets, pixels…"><%= s.custom_footer_code %></textarea>
+        <span class="form-hint">Pasted into every public page exactly as written. Only add code from services you trust.</span>
+      </div>
+      <div class="form-group">
+        <label for="robots_extra">Extra robots.txt rules</label>
+        <textarea id="robots_extra" name="robots_extra" class="form-control code" rows="3" spellcheck="false" placeholder="Disallow: /search"><%= s.robots_extra %></textarea>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save SEO</button></div>
+    </form>
+  </section>
+
+  <!-- ─── Performance ─────────────────────────────────────────────────── -->
+  <section class="card settings-panel" data-panel="performance" <%= activeTab !== 'performance' ? 'hidden' : '' %>>
+    <div class="card-body">
+      <div class="cache-stats">
+        <div><span class="cache-stat-value"><%= cacheStats.hitRate %>%</span><span class="cache-stat-label">Cache hit rate</span></div>
+        <div><span class="cache-stat-value"><%= cacheStats.entries %></span><span class="cache-stat-label">Cached entries</span></div>
+        <div><span class="cache-stat-value"><%= cacheStats.hits.toLocaleString('en-US') %></span><span class="cache-stat-label">Served from memory</span></div>
+        <form action="/admin/settings/clear-cache" method="POST"><button type="submit" class="btn btn-outline"><i class="fas fa-broom"></i> Clear cache now</button></form>
+      </div>
+      <form action="/admin/settings" method="POST"><input type="hidden" name="tab" value="performance">
+        <div class="toggle-grid">
+          <%- toggle('page_cache_enabled', 'Page cache', 'Finished pages are kept in memory and served without touching the database. Saving anything in the admin refreshes them instantly.') %>
+          <%- toggle('lazy_load_images', 'Lazy-load images', 'Images below the fold download only when scrolled into view.') %>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cache_ttl">Cache lifetime (seconds)</label>
+            <input type="number" id="cache_ttl" name="cache_ttl" class="form-control" value="<%= s.cache_ttl %>" min="0" max="3600">
+            <span class="form-hint">How long a page may be reused before it is rebuilt. 60 is a good default; 0 disables caching.</span>
+          </div>
+          <div class="form-group">
+            <label for="image_quality">Image quality</label>
+            <select id="image_quality" name="image_quality" class="form-control">
+              <option value="eco" <%= s.image_quality === 'eco' ? 'selected' : '' %>>Eco — smallest files, fastest</option>
+              <option value="auto" <%= s.image_quality === 'auto' ? 'selected' : '' %>>Auto — balanced (recommended)</option>
+              <option value="best" <%= s.image_quality === 'best' ? 'selected' : '' %>>Best — sharpest, larger files</option>
+            </select>
+            <span class="form-hint">Applies to Cloudinary and Unsplash images; they are also resized to fit each card and served as WebP/AVIF.</span>
+          </div>
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Performance</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ─── Maintenance ─────────────────────────────────────────────────── -->
+  <section class="card settings-panel" data-panel="maintenance" <%= activeTab !== 'maintenance' ? 'hidden' : '' %>>
+    <form action="/admin/settings" method="POST" class="card-body"><input type="hidden" name="tab" value="maintenance">
+      <% if (s.maintenance_mode === 'true') { %><div class="flash-message flash-error" style="margin:0 0 18px;"><i class="fas fa-triangle-exclamation"></i><span>Maintenance mode is ON — visitors see the “back soon” page. Logged-in editors can still browse the site.</span></div><% } %>
+      <div class="toggle-grid">
+        <%- toggle('maintenance_mode', 'Maintenance mode', 'Show a friendly “we’ll be right back” page to visitors while you work.') %>
+      </div>
+      <div class="form-group">
+        <label for="maintenance_message">Message to visitors</label>
+        <textarea id="maintenance_message" name="maintenance_message" class="form-control" rows="3" maxlength="500"><%= s.maintenance_message %></textarea>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Maintenance</button></div>
+    </form>
+  </section>
+
+  <!-- ─── Social ──────────────────────────────────────────────────────── -->
+  <section class="card settings-panel" data-panel="social" <%= activeTab !== 'social' ? 'hidden' : '' %>>
+    <form action="/admin/settings/social" method="POST" class="card-body">
+      <p class="form-hint" style="margin:0 0 18px;">Icons appear in the footer and on the contact page. Platforms without a link are hidden automatically.</p>
+      <div class="social-grid">
+        <% socialLinks.forEach(function(sl) { %>
+        <div class="form-group social-row">
+          <label for="social_<%= sl.id %>"><i class="<%= sl.icon %>"></i> <%= sl.platform.charAt(0).toUpperCase() + sl.platform.slice(1) %></label>
+          <input type="hidden" name="ids" value="<%= sl.id %>">
+          <input type="url" id="social_<%= sl.id %>" name="urls" class="form-control" value="<%= sl.url && sl.url !== '#' ? sl.url : '' %>" placeholder="https://">
+          <label class="checkbox-label"><input type="checkbox" name="active" value="<%= sl.id %>" <%= sl.is_active && sl.url && sl.url !== '#' ? 'checked' : '' %>> Show</label>
+        </div>
+        <% }) %>
+      </div>
+      <div class="form-actions"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Links</button></div>
+    </form>
+  </section>
+</div>
+
+<script>
+(function () {
+  // Tabs switch without a reload; the URL keeps the tab so a refresh stays put
+  var tabs = document.querySelectorAll('.settings-tab');
+  var panels = document.querySelectorAll('.settings-panel');
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function (e) {
+      e.preventDefault();
+      var key = t.dataset.tab;
+      tabs.forEach(function (x) { x.classList.toggle('active', x === t); x.setAttribute('aria-selected', x === t); });
+      panels.forEach(function (p) { p.hidden = p.dataset.panel !== key; });
+      history.replaceState(null, '', '/admin/settings?tab=' + key);
+    });
+  });
+  // Accent colour preview
+  var color = document.getElementById('accent_color');
+  if (color) color.addEventListener('input', function () { color.nextElementSibling.textContent = color.value.toUpperCase(); });
+  // Homepage section picker keeps tick order
+  var picker = document.getElementById('sectionPicker');
+  var hidden = document.getElementById('home_sections');
+  if (picker && hidden) {
+    var order = hidden.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    picker.addEventListener('change', function (e) {
+      var v = e.target.value;
+      if (e.target.checked) { if (order.indexOf(v) < 0) order.push(v); }
+      else order = order.filter(function (x) { return x !== v; });
+      hidden.value = order.join(',');
+      // move the chip to reflect its position
+      order.forEach(function (slug) {
+        var chip = picker.querySelector('input[value="' + slug + '"]');
+        if (chip) picker.appendChild(chip.closest('.section-chip'));
+      });
+      picker.querySelectorAll('input:not(:checked)').forEach(function (i) { picker.appendChild(i.closest('.section-chip')); });
+    });
+  }
+})();
+</script>

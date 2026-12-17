@@ -1,0 +1,142 @@
+<% const showTime = isOn(settings.show_reading_time); const showViews = isOn(settings.show_view_counts); %>
+<% if(heroMain) { %>
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-grid<%= (heroSecondary && heroSecondary.length) ? '' : ' hero-grid--single' %>">
+      <div class="hero-main">
+        <a href="/article/<%= heroMain.slug %>" class="hero-card hero-card--large">
+          <% if(heroMain.featured_image) { %><div class="hero-img-wrap"><%- include('../partials/img', { src: heroMain.featured_image, alt: heroMain.featured_image_alt || heroMain.title, w: 1200, ratio: '16/9', sizes: '(max-width: 1024px) 100vw, 860px', eager: true }) %></div><% } %>
+          <div class="hero-card-body">
+            <div class="hero-meta">
+              <% if(heroMain.category_name) { %><span class="category-badge" style="background:<%= heroMain.color || '#e63946' %>"><%= heroMain.category_name %></span><% } %>
+              <% if(heroMain.is_breaking) { %><span class="breaking-badge">BREAKING</span><% } %>
+            </div>
+            <h2 class="hero-title"><%= heroMain.title %></h2>
+            <% if(heroMain.excerpt) { %><p class="hero-excerpt"><%= truncate(heroMain.excerpt, 160) %></p><% } %>
+            <div class="hero-footer">
+              <span class="hero-author"><%= heroMain.author_name || settings.site_name %></span>
+              <span class="hero-date"><%= timeAgo(heroMain.published_at) %></span>
+              <% if(showTime) { %><span class="hero-read"><i class="far fa-clock"></i> <%= heroMain.reading_time || 5 %> min</span><% } %>
+            </div>
+          </div>
+        </a>
+      </div>
+      <% if(heroSecondary && heroSecondary.length > 0) { %>
+      <div class="hero-secondary">
+        <% heroSecondary.forEach(function(art) { %>
+        <a href="/article/<%= art.slug %>" class="hero-card hero-card--small">
+          <% if(art.featured_image) { %><div class="hero-img-wrap hero-img-wrap--small"><%- include('../partials/img', { src: art.featured_image, alt: art.featured_image_alt || art.title, w: 320, ratio: '4/3', sizes: '(max-width: 768px) 110px, (max-width: 1024px) 33vw, 125px', eager: true }) %></div><% } %>
+          <div class="hero-card-body">
+            <% if(art.category_name) { %><span class="category-badge category-badge--sm" style="background:<%= art.color || '#e63946' %>"><%= art.category_name %></span><% } %>
+            <h3 class="hero-title-sm"><%= art.title %></h3>
+            <div class="hero-footer-sm"><span><%= timeAgo(art.published_at) %></span></div>
+          </div>
+        </a>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if(ads && ads.header_banner) { %>
+<div class="container"><%- include('../partials/ad', { ad: ads.header_banner, wrapClass: 'ad-banner ad-banner--header', imgStyle: '' }) %></div>
+<% } %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title"><span>Latest</span> News</h2>
+      <a href="/latest" class="section-link">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="content-sidebar-layout">
+      <div class="content-main">
+        <div class="articles-grid articles-grid--3">
+          <% if(latestArticles && latestArticles.length > 0) { latestArticles.forEach(function(art, i) { %>
+          <a href="/article/<%= art.slug %>" class="article-card">
+            <div class="article-card-img">
+              <% if(art.featured_image) { %><%- include('../partials/img', { src: art.featured_image, alt: art.featured_image_alt || art.title, w: 600, ratio: '16/10', sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px', eager: i < 2 }) %><% } else { %><div class="article-card-img-placeholder"><i class="fas fa-newspaper"></i></div><% } %>
+              <% if(art.category_name) { %><span class="article-card-cat" style="background:<%= art.color || '#e63946' %>"><%= art.category_name %></span><% } %>
+            </div>
+            <div class="article-card-body">
+              <h3 class="article-card-title"><%= art.title %></h3>
+              <% if(art.excerpt) { %><p class="article-card-excerpt"><%= truncate(art.excerpt, 120) %></p><% } %>
+              <div class="article-card-meta">
+                <span><%= art.author_name || settings.site_name %></span>
+                <span><%= timeAgo(art.published_at) %></span>
+                <% if(showTime) { %><span><i class="far fa-clock"></i> <%= art.reading_time || 5 %> min</span><% } %>
+              </div>
+            </div>
+          </a>
+          <% }) } else { %>
+          <p class="text-muted" style="padding:2rem;grid-column:1/-1;">No articles published yet.</p>
+          <% } %>
+        </div>
+      </div>
+      <aside class="sidebar">
+        <div class="sidebar-widget">
+          <div class="widget-header"><h3 class="widget-title"><i class="fas fa-fire"></i> Trending</h3></div>
+          <div class="widget-body">
+            <% if(trending && trending.length > 0) { trending.forEach(function(art, i) { %>
+            <div class="trending-item">
+              <span class="trending-rank"><%= i+1 %></span>
+              <div class="trending-info">
+                <a href="/article/<%= art.slug %>" class="trending-title"><%= art.title %></a>
+                <div class="trending-meta"><span><%= timeAgo(art.published_at) %></span><% if(showViews) { %><span><i class="fas fa-eye"></i> <%= (art.views||0).toLocaleString() %></span><% } %></div>
+              </div>
+            </div>
+            <% }) } %>
+          </div>
+        </div>
+        <div class="sidebar-widget">
+          <div class="widget-header"><h3 class="widget-title"><i class="fas fa-folder"></i> Categories</h3></div>
+          <div class="widget-body">
+            <% if(categories && categories.length > 0) { categories.forEach(function(c) { %>
+            <a href="/category/<%= c.slug %>" class="sidebar-category-item" style="border-left-color:<%= c.color || '#e63946' %>">
+              <span><%= c.name %></span><span class="sidebar-category-count"><%= c.article_count || 0 %></span>
+            </a>
+            <% }) } %>
+          </div>
+        </div>
+        <div class="sidebar-widget sidebar-widget--newsletter">
+          <div class="widget-header"><h3 class="widget-title"><i class="fas fa-envelope"></i> Newsletter</h3></div>
+          <div class="widget-body">
+            <p>Stay updated with the latest automotive news!</p>
+            <form action="/newsletter/subscribe" method="POST" class="newsletter-form">
+              <input type="email" name="email" placeholder="Your email address" required aria-label="Email address" autocomplete="email">
+              <button type="submit">Subscribe <i class="fas fa-paper-plane"></i></button>
+            </form>
+          </div>
+        </div>
+        <%- include('../partials/ad', { ad: ads && ads.sidebar_top, wrapClass: 'sidebar-widget', imgStyle: 'width:100%;border-radius:8px;' }) %>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<% if(categorySections && categorySections.length > 0) { categorySections.forEach(function(section, si) { %>
+<% if(section.articles && section.articles.length > 0) { %>
+<section class="section <%= si % 2 === 0 ? 'section--alt' : '' %>">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title" style="border-left-color:<%= section.color || '#e63946' %>"><span><%= section.name %></span></h2>
+      <a href="/category/<%= section.slug %>" class="section-link">More <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="articles-grid articles-grid--4">
+      <% section.articles.forEach(function(art) { %>
+      <a href="/article/<%= art.slug %>" class="article-card article-card--compact">
+        <div class="article-card-img">
+          <% if(art.featured_image) { %><%- include('../partials/img', { src: art.featured_image, alt: art.featured_image_alt || art.title, w: 480, ratio: '16/9', sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 300px' }) %><% } else { %><div class="article-card-img-placeholder"><i class="fas fa-newspaper"></i></div><% } %>
+        </div>
+        <div class="article-card-body">
+          <h3 class="article-card-title article-card-title--sm"><%= art.title %></h3>
+          <div class="article-card-meta"><span><%= timeAgo(art.published_at) %></span><% if(showTime) { %><span><i class="far fa-clock"></i> <%= art.reading_time || 5 %> min</span><% } %></div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+<% }) } %>

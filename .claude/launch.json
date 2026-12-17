@@ -1,0 +1,31 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "motortimes",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "port": 3000,
+      "env": {
+        "NODE_ENV": "development",
+        "PORT": "3000"
+      }
+    },
+    {
+      "name": "motortimes-localdb",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["server.js"],
+      "port": 3000,
+      "env": {
+        "DATABASE_URL": "",
+        "DB_HOST": "localhost",
+        "DB_PORT": "5433",
+        "DB_NAME": "motortimes",
+        "DB_USER": "postgres",
+        "DB_PASSWORD": "localtest",
+        "DB_SSL": "false",
+        "NODE_ENV": "development"
+      }
+    }
+  ]
+}

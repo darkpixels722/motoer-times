@@ -1,0 +1,66 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — Motor Times CMS</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link rel="stylesheet" href="<%= asset('/css/admin.css') %>">
+  <link rel="stylesheet" href="<%= asset('/css/icons-admin.css') %>">
+</head>
+<body class="admin-login-page">
+  <div class="login-wrapper">
+    <div class="login-branding">
+      <div class="login-brand-content">
+        <div class="login-logo"><i class="fas fa-gauge-high"></i></div>
+        <h1>Motor Times</h1>
+        <p>Premium Automotive Digital Magazine Platform</p>
+        <div class="login-features">
+          <div class="feature-item"><i class="fas fa-newspaper"></i><span>Article Management</span></div>
+          <div class="feature-item"><i class="fas fa-chart-bar"></i><span>Analytics Dashboard</span></div>
+          <div class="feature-item"><i class="fas fa-images"></i><span>Media Library</span></div>
+          <div class="feature-item"><i class="fas fa-users-cog"></i><span>Role-Based Access</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="login-form-container">
+      <div class="login-form-box">
+        <div class="login-form-header">
+          <h2>Welcome Back</h2>
+          <p>Sign in to your CMS account</p>
+        </div>
+        <% const loginError = (typeof error !== 'undefined' && error) || (flash && flash.error); %>
+        <% if (loginError) { %>
+          <div class="flash-message flash-error"><i class="fas fa-circle-exclamation"></i><span><%= loginError %></span></div>
+        <% } %>
+        <form action="/admin/login" method="POST" class="login-form">
+          <div class="form-group">
+            <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+            <input type="email" id="email" name="email" placeholder="admin@motortimes.com" value="<%= typeof email !== 'undefined' && email ? email : '' %>" required autocomplete="email">
+          </div>
+          <div class="form-group">
+            <label for="password"><i class="fas fa-lock"></i> Password</label>
+            <div class="input-with-toggle">
+              <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+              <button type="button" class="toggle-password" onclick="togglePwd()"><i class="fas fa-eye" id="pwdIcon"></i></button>
+            </div>
+          </div>
+          <button type="submit" class="btn-login"><i class="fas fa-right-to-bracket"></i> Sign In to CMS</button>
+        </form>
+        <div class="login-footer">
+          <a href="/" class="back-to-site"><i class="fas fa-arrow-left"></i> Back to Motor Times</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function togglePwd() {
+      const i = document.getElementById('password');
+      const icon = document.getElementById('pwdIcon');
+      if (i.type === 'password') { i.type = 'text'; icon.className = 'fas fa-eye-slash'; }
+      else { i.type = 'password'; icon.className = 'fas fa-eye'; }
+    }
+  </script>
+</body>
+</html>

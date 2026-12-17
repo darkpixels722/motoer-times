@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" id="htmlRoot" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title><%= typeof title !== 'undefined' ? title : settings.site_name %></title>
+  <meta name="description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : '' %>">
+  <% if (typeof metaKeywords !== 'undefined' && metaKeywords) { %><meta name="keywords" content="<%= metaKeywords %>"><% } %>
+  <% if (typeof canonicalUrl !== 'undefined' && canonicalUrl) { %><link rel="canonical" href="<%= canonicalUrl %>"><% } %>
+  <% if (settings.google_site_verification) { %><meta name="google-site-verification" content="<%= settings.google_site_verification %>"><% } %>
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="color-scheme" content="light">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+
+  <% const _og = (typeof ogImage !== 'undefined' && ogImage) ? ogImage : (settings.default_og_image || ''); %>
+  <!-- Open Graph / Twitter -->
+  <meta property="og:title" content="<%= typeof ogTitle !== 'undefined' ? ogTitle : (typeof title !== 'undefined' ? title : settings.site_name) %>">
+  <meta property="og:description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : '' %>">
+  <meta property="og:type" content="<%= typeof ogType !== 'undefined' ? ogType : 'website' %>">
+  <% if (_og) { %><meta property="og:image" content="<%= img(_og, 1200) %>"><% } %>
+  <meta property="og:site_name" content="<%= settings.site_name %>">
+  <meta name="twitter:card" content="<%= _og ? 'summary_large_image' : 'summary' %>">
+  <meta name="twitter:title" content="<%= typeof title !== 'undefined' ? title : settings.site_name %>">
+  <meta name="twitter:description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : '' %>">
+  <% if (_og) { %><meta name="twitter:image" content="<%= img(_og, 1200) %>"><% } %>
+
+  <!-- Structured Data -->
+  <% if (typeof jsonLd !== 'undefined' && jsonLd) { %><script type="application/ld+json"><%- safeJson(jsonLd) %></script><% } %>
+  <% if (typeof breadcrumbsLd !== 'undefined' && breadcrumbsLd) { %><script type="application/ld+json"><%- safeJson(breadcrumbsLd) %></script><% } %>
+
+
+  <!-- Styles: one small self-hosted stylesheet + an icon subset (no icon webfont, no @import) -->
+  <link rel="stylesheet" href="<%= asset('/css/main.css') %>">
+  <link rel="stylesheet" href="<%= asset('/css/icons.css') %>">
+  <% if (settings.accent_color && /^#[0-9a-fA-F]{6}$/.test(settings.accent_color) && settings.accent_color.toUpperCase() !== '#D4A017') { %>
+  <style>:root{--color-primary:<%= settings.accent_color %>;--color-primary-dark:<%= settings.accent_color %>;--color-primary-light:<%= settings.accent_color %>}</style>
+  <% } %>
+
+  <!-- Display fonts load without blocking first paint; body text uses the system font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@700;800&display=swap"></noscript>
+
+  <% if (settings.google_analytics_id && /^G-[A-Z0-9]+$/.test(settings.google_analytics_id)) { %>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=<%= settings.google_analytics_id %>"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','<%= settings.google_analytics_id %>');</script>
+  <% } %>
+  <%- typeof style !== 'undefined' ? style : '' %>
+  <%- settings.custom_head_code || '' %>
+</head>
+<body<%- isOn(settings.show_language_switcher) ? ' data-translate="1"' : '' %>>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<% if (breakingNews && breakingNews.length > 0) { %>
+<div class="breaking-news-bar" aria-label="Breaking News">
+  <div class="breaking-news-label"><i class="fas fa-bolt"></i>BREAKING</div>
+  <div class="breaking-news-ticker">
+    <div class="breaking-news-inner">
+      <% for (let pass = 0; pass < 2; pass++) { breakingNews.forEach(item => { %>
+      <span class="breaking-news-item"<%- pass ? ' aria-hidden="true"' : '' %>><% if (item.url) { %><a href="<%= item.url %>"><%= item.text %></a><% } else { %><%= item.text %><% } %></span>
+      <% }) } %>
+    </div>
+  </div>
+</div>
+<% } %>
+
+<%
+  const navMain = navCategories.slice(0, navMax);
+  const navMore = navCategories.slice(navMax);
+%>
+<header class="site-header" id="siteHeader">
+  <div class="header-top">
+    <a href="/" class="site-logo notranslate" translate="no" aria-label="<%= settings.site_name %> Home">
+      <span class="logo-icon">MT</span>
+      <span class="logo-text">
+        <span class="logo-name"><%= settings.site_name.toUpperCase() %></span>
+        <span class="logo-tagline"><%= settings.site_tagline %></span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="/" class="nav-link <%= currentPath === '/' ? 'active' : '' %>">Home</a>
+      <% navMain.forEach(c => { %>
+      <a href="/category/<%= c.slug %>" class="nav-link <%= currentPath === '/category/' + c.slug ? 'active' : '' %>"><%= c.name %></a>
+      <% }) %>
+      <div class="nav-item">
+        <button type="button" class="nav-link nav-more" aria-haspopup="true" aria-expanded="false">More <i class="fas fa-chevron-down"></i></button>
+        <div class="nav-dropdown">
+          <% navMore.forEach(c => { %><a href="/category/<%= c.slug %>"><%= c.name %></a><% }) %>
+          <% if (navMore.length) { %><span class="nav-dropdown-sep"></span><% } %>
+          <a href="/page/advertise">Advertise With Us</a>
+          <a href="/page/contact">Contact</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="header-actions">
+      <% if (isOn(settings.show_language_switcher)) { %>
+      <div class="lang-switcher notranslate" translate="no" id="langSwitcher" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-lang="ta" lang="ta">தமிழ்</button>
+      </div>
+      <% } %>
+      <button type="button" class="header-icon-btn" id="searchToggle" aria-label="Search"><i class="fas fa-search"></i></button>
+      <button type="button" class="header-icon-btn hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+
+  <% if (isOn(settings.show_category_chips)) { %>
+  <nav class="category-chips" aria-label="Categories">
+    <a href="/" class="chip <%= currentPath === '/' ? 'active' : '' %>">Home</a>
+    <% navCategories.forEach(c => { %>
+    <a href="/category/<%= c.slug %>" class="chip <%= currentPath === '/category/' + c.slug ? 'active' : '' %>" style="--chip:<%= c.color || '#e63946' %>"><%= c.name %></a>
+    <% }) %>
+  </nav>
+  <% } %>
+</header>
+
+<!-- Mobile drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+<nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation" aria-hidden="true">
+  <div class="mobile-nav-head">
+    <span class="logo-name"><%= settings.site_name.toUpperCase() %></span>
+    <button type="button" class="header-icon-btn" id="drawerClose" aria-label="Close menu"><i class="fas fa-xmark"></i></button>
+  </div>
+  <form action="/search" method="GET" class="mobile-nav-search" role="search">
+    <input type="search" name="q" placeholder="Search…" aria-label="Search">
+    <button type="submit" aria-label="Search"><i class="fas fa-search"></i></button>
+  </form>
+  <div class="mobile-nav-links">
+    <a href="/" class="nav-link <%= currentPath === '/' ? 'active' : '' %>"><i class="fas fa-home"></i> Home</a>
+    <% navCategories.forEach(c => { %>
+    <a href="/category/<%= c.slug %>" class="nav-link <%= currentPath === '/category/' + c.slug ? 'active' : '' %>"><i class="fas fa-<%= c.icon || 'tag' %>" style="color:<%= c.color || '#e63946' %>"></i> <%= c.name %></a>
+    <% }) %>
+    <span class="mobile-nav-sep"></span>
+    <a href="/page/advertise" class="nav-link">Advertise</a>
+    <a href="/page/contact" class="nav-link">Contact</a>
+  </div>
+  <%# The language switcher stays in the header on every screen size %>
+</nav>
+
+<!-- Search overlay -->
+<div class="search-overlay" id="searchOverlay" role="dialog" aria-modal="true" aria-label="Search" hidden>
+  <button type="button" class="search-close" id="searchClose" aria-label="Close search"><i class="fas fa-xmark"></i></button>
+  <div class="search-overlay-inner">
+    <div class="search-overlay-label">SEARCH <%= settings.site_name.toUpperCase() %></div>
+    <form action="/search" method="GET" role="search">
+      <input type="search" name="q" id="searchInput" placeholder="Search articles, cars, bikes, reviews…" autocomplete="off" aria-label="Search">
+    </form>
+    <div class="search-suggestions" id="searchSuggestions" aria-live="polite"></div>
+  </div>
+</div>
+
+<main id="main-content">
+  <% if (flash && (flash.success || flash.error)) { %>
+  <div class="flash-stack" role="status" aria-live="polite">
+    <% if (flash.success) { %><div class="flash-alert flash-alert--success"><i class="fas fa-check-circle"></i> <%= flash.success %></div><% } %>
+    <% if (flash.error) { %><div class="flash-alert flash-alert--error"><i class="fas fa-exclamation-circle"></i> <%= flash.error %></div><% } %>
+  </div>
+  <% } %>
+  <%- body %>
+</main>
+
+<% if (isOn(settings.show_newsletter_section)) { %>
+<section class="newsletter-section" aria-label="Newsletter">
+  <div class="container">
+    <h2>STAY IN THE FAST LANE</h2>
+    <p>Get the latest automotive news, reviews and exclusives delivered straight to your inbox.</p>
+    <form class="newsletter-form" action="/newsletter/subscribe" method="POST">
+      <input type="email" name="email" placeholder="Enter your email address" required aria-label="Email address" autocomplete="email">
+      <button type="submit"><i class="fas fa-paper-plane"></i> Subscribe</button>
+    </form>
+  </div>
+</section>
+<% } %>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="site-logo notranslate" translate="no">
+          <span class="logo-icon logo-icon--sm">MT</span>
+          <span class="logo-text"><span class="logo-name logo-name--sm"><%= settings.site_name.toUpperCase() %></span></span>
+        </a>
+        <p><%= settings.site_description %></p>
+        <% if (socialLinks && socialLinks.length) { %>
+        <div class="footer-social">
+          <% socialLinks.forEach(s => { %>
+          <a href="<%= s.url %>" class="footer-social-btn" aria-label="<%= s.platform %>" target="_blank" rel="noopener"><i class="<%= s.icon %>"></i></a>
+          <% }) %>
+        </div>
+        <% } %>
+      </div>
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <div class="footer-links">
+          <% categories.slice(0, 8).forEach(c => { %><a href="/category/<%= c.slug %>"><%= c.name %></a><% }) %>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <div class="footer-links">
+          <a href="/page/contact">Contact Us</a>
+          <a href="/page/advertise">Advertise With Us</a>
+          <a href="/page/privacy">Privacy Policy</a>
+          <a href="/page/terms">Terms &amp; Conditions</a>
+          <a href="/page/disclaimer">Disclaimer</a>
+          <a href="/sitemap.xml">Sitemap</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Newsletter</h4>
+        <p class="footer-note">Subscribe for the latest automotive news.</p>
+        <form class="footer-newsletter newsletter-form" action="/newsletter/subscribe" method="POST">
+          <input type="email" name="email" placeholder="Your email address" required aria-label="Email address" autocomplete="email">
+          <button type="submit">Subscribe Now</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span><%= settings.footer_text %></span>
+      <div class="footer-bottom-links">
+        <a href="/page/privacy">Privacy</a>
+        <a href="/page/terms">Terms</a>
+        <a href="/page/disclaimer">Disclaimer</a>
+        <a href="/page/contact">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<button type="button" class="scroll-top-btn" id="scrollTop" aria-label="Scroll to top"><i class="fas fa-chevron-up"></i></button>
+<div id="google_translate_element" class="gt-host" aria-hidden="true"></div>
+
+<script src="<%= asset('/js/main.js') %>" defer></script>
+<%- typeof script !== 'undefined' ? script : '' %>
+<%- settings.custom_footer_code || '' %>
+</body>
+</html>

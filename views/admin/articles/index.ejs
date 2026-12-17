@@ -1,0 +1,76 @@
+<div class="page-header">
+  <div class="page-header-content">
+    <h1 class="page-title"><i class="fas fa-newspaper"></i> Articles</h1>
+  </div>
+  <div class="page-header-actions">
+    <a href="/admin/articles/new" class="btn btn-primary"><i class="fas fa-plus"></i> New Article</a>
+  </div>
+</div>
+<div class="filters-bar">
+  <form method="GET" action="/admin/articles" class="filters-form">
+    <input type="text" name="q" value="<%= typeof q!=='undefined'?q:'' %>" placeholder="Search..." class="filter-input">
+    <select name="status" class="filter-select">
+      <option value="">All Status</option>
+      <option value="draft" <%=typeof status!=='undefined'&&status==='draft'?'selected':''%>>Draft</option>
+      <option value="submitted" <%=typeof status!=='undefined'&&status==='submitted'?'selected':''%>>Submitted</option>
+      <option value="approved" <%=typeof status!=='undefined'&&status==='approved'?'selected':''%>>Approved</option>
+      <option value="published" <%=typeof status!=='undefined'&&status==='published'?'selected':''%>>Published</option>
+      <option value="rejected" <%=typeof status!=='undefined'&&status==='rejected'?'selected':''%>>Rejected</option>
+    </select>
+    <select name="category" class="filter-select">
+      <option value="">All Categories</option>
+      <% if(typeof cats!=='undefined'){cats.forEach(function(c){%><option value="<%=c.id%>" <%=typeof catFilter!=='undefined'&&catFilter==c.id?'selected':''%>><%=c.name%></option><%})} %>
+    </select>
+    <button type="submit" class="btn btn-outline"><i class="fas fa-search"></i> Filter</button>
+    <a href="/admin/articles" class="btn btn-ghost">Clear</a>
+  </form>
+</div>
+<div class="card">
+  <% if(articles&&articles.length>0){ %>
+  <table class="admin-table">
+    <thead><tr><th style="width:40%">Title</th><th>Category</th><th>Author</th><th>Status</th><th>Views</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>
+      <% articles.forEach(function(a){ %>
+      <tr>
+        <td>
+          <div class="article-title-cell">
+            <% if(a.featured_image){%><img src="<%=a.featured_image%>" class="article-thumb" alt=""><%}%>
+            <div>
+              <a href="/admin/articles/<%=a.id%>/edit" class="table-link"><%=a.title.substring(0,60)%><%=a.title.length>60?'...':''%></a>
+              <%if(a.is_featured){%><span class="mini-badge">Featured</span><%}%>
+              <%if(a.is_trending){%><span class="mini-badge mini-badge--hot">Trending</span><%}%>
+            </div>
+          </div>
+        </td>
+        <td><span class="badge badge-category" style="background:<%=a.color||'#666'%>20;color:<%=a.color||'#666'%>"><%=a.category_name||'—'%></span></td>
+        <td><%=a.author_name||'—'%></td>
+        <td><span class="status-badge status-<%=a.status%>"><%=a.status%></span></td>
+        <td><%=(a.views||0).toLocaleString('en-US')%></td>
+        <td><%=new Date(a.created_at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'2-digit'})%></td>
+        <td>
+          <div class="table-actions">
+            <a href="/admin/articles/<%=a.id%>/edit" class="btn-icon" title="Edit"><i class="fas fa-pen"></i></a>
+            <%if(a.status==='published'){%><a href="/article/<%=a.slug%>" target="_blank" class="btn-icon" title="View"><i class="fas fa-eye"></i></a><%}%>
+            <%if(user&&user.role==='super_admin'&&a.status==='submitted'){%>
+              <form method="POST" action="/admin/articles/<%=a.id%>/approve" style="display:inline"><button type="submit" class="btn-icon btn-icon--success" title="Approve"><i class="fas fa-check"></i></button></form>
+            <%}%>
+            <form method="POST" action="/admin/articles/<%=a.id%>?_method=DELETE" style="display:inline" onsubmit="return confirm('Delete this article?')">
+              <button type="submit" class="btn-icon btn-icon--danger"><i class="fas fa-trash"></i></button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <%if(typeof pagination!=='undefined'&&pagination.totalPages>1){%>
+  <div class="pagination">
+    <%for(let p=1;p<=pagination.totalPages;p++){%>
+      <a href="?page=<%=p%><%=typeof q!=='undefined'&&q?'&q='+q:''%><%=typeof status!=='undefined'&&status?'&status='+status:''%>" class="page-btn <%=pagination.currentPage==p?'active':''%>"><%=p%></a>
+    <%}%>
+  </div>
+  <%}%>
+  <% }else{ %>
+  <div class="empty-state"><i class="fas fa-newspaper"></i><h3>No articles found</h3><a href="/admin/articles/new" class="btn btn-primary">Create First Article</a></div>
+  <% } %>
+</div>

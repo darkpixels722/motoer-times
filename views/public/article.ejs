@@ -1,0 +1,177 @@
+﻿<% const showTime = isOn(settings.show_reading_time); const showViews = isOn(settings.show_view_counts); const showShare = isOn(settings.show_share_buttons); const articleUrl = siteUrl + '/article/' + article.slug; %>
+<article class="article-page">
+  <div class="container">
+    <div class="article-layout">
+      <div class="article-main">
+        <nav class="breadcrumb-nav" aria-label="breadcrumb">
+          <a href="/">Home</a> <i class="fas fa-chevron-right"></i>
+          <% if(article.category_name) { %><a href="/category/<%= article.category_slug %>"><%= article.category_name %></a> <i class="fas fa-chevron-right"></i><% } %>
+          <span><%= truncate(article.title, 40) %></span>
+        </nav>
+
+        <header class="article-header">
+          <% if(article.category_name) { %><a href="/category/<%= article.category_slug %>" class="category-badge" style="background:<%= article.color || '#e63946' %>"><%= article.category_name %></a><% } %>
+          <% if(article.is_breaking) { %><span class="breaking-badge">BREAKING</span><% } %>
+          <h1 class="article-title"><%= article.title %></h1>
+          <% if(article.subtitle) { %><p class="article-subtitle"><%= article.subtitle %></p><% } %>
+          <div class="article-meta">
+            <div class="article-meta-left">
+              <% if(article.author_name) { %>
+              <a href="/author/<%= article.author_slug %>" class="article-author">
+                <% if(article.author_image) { %><img src="<%= img(article.author_image, 64) %>" alt="" class="author-avatar-sm" width="32" height="32"><% } else { %><span class="author-avatar-placeholder"><%= article.author_name.charAt(0) %></span><% } %>
+                <span><%= article.author_name %></span>
+              </a>
+              <% } %>
+              <span class="article-date"><i class="far fa-calendar"></i> <time datetime="<%= article.published_at ? new Date(article.published_at).toISOString() : '' %>"><%= formatDate(article.published_at) %></time></span>
+              <% if(showTime) { %><span class="article-read-time"><i class="far fa-clock"></i> <%= article.reading_time || 5 %> min read</span><% } %>
+              <% if(showViews) { %><span class="article-views"><i class="fas fa-eye"></i> <%= (article.views || 0).toLocaleString() %></span><% } %>
+            </div>
+            <% if(showShare) { %>
+            <div class="article-share">
+              <span>Share:</span>
+              <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(articleUrl) %>" target="_blank" rel="noopener" class="share-btn share-btn--fb" aria-label="Share on Facebook"><i class="fab fa-facebook-f"></i></a>
+              <a href="https://twitter.com/intent/tweet?url=<%= encodeURIComponent(articleUrl) %>&text=<%= encodeURIComponent(article.title) %>" target="_blank" rel="noopener" class="share-btn share-btn--tw" aria-label="Share on X"><i class="fab fa-x-twitter"></i></a>
+              <a href="https://wa.me/?text=<%= encodeURIComponent(article.title + ' ' + articleUrl) %>" target="_blank" rel="noopener" class="share-btn share-btn--wa" aria-label="Share on WhatsApp"><i class="fab fa-whatsapp"></i></a>
+              <button type="button" class="share-btn share-btn--copy" data-copy-link="<%= articleUrl %>" title="Copy link" aria-label="Copy link"><i class="fas fa-link"></i></button>
+            </div>
+            <% } %>
+          </div>
+        </header>
+
+        <% if(article.featured_image) { %>
+        <figure class="article-featured-img">
+          <%- include('../partials/img', { src: article.featured_image, alt: article.featured_image_alt || article.title, w: 1200, ratio: '16/9', sizes: '(max-width: 1024px) 100vw, 860px', eager: true }) %>
+          <% if(article.featured_image_caption) { %><figcaption><%= article.featured_image_caption %></figcaption><% } %>
+        </figure>
+        <% } %>
+
+        <%- include('../partials/ad', { ad: ads && ads.in_article, wrapClass: 'ad-banner ad-banner--in-article' }) %>
+
+        <div class="article-content">
+          <%- article.content %>
+        </div>
+
+        <%- include('../partials/ad', { ad: ads && ads.article_bottom, wrapClass: 'ad-banner ad-banner--in-article' }) %>
+
+        <% if(tags && tags.length > 0) { %>
+        <div class="article-tags">
+          <i class="fas fa-tags"></i>
+          <% tags.forEach(function(t) { %><a href="/article/tag/<%= t.slug %>" class="tag-pill"><%= t.name %></a><% }) %>
+        </div>
+        <% } %>
+
+        <% if(showShare) { %>
+        <div class="article-share-bottom">
+          <h4>Share this article</h4>
+          <div class="share-buttons">
+            <a href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(articleUrl) %>" target="_blank" rel="noopener" class="share-btn-lg share-btn-lg--fb"><i class="fab fa-facebook-f"></i> Facebook</a>
+            <a href="https://twitter.com/intent/tweet?url=<%= encodeURIComponent(articleUrl) %>&text=<%= encodeURIComponent(article.title) %>" target="_blank" rel="noopener" class="share-btn-lg share-btn-lg--tw"><i class="fab fa-x-twitter"></i> Twitter</a>
+            <a href="https://wa.me/?text=<%= encodeURIComponent(article.title + ' ' + articleUrl) %>" target="_blank" rel="noopener" class="share-btn-lg share-btn-lg--wa"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+          </div>
+        </div>
+        <% } %>
+
+        <% if(article.author_name && isOn(settings.show_author_bio)) { %>
+        <div class="author-bio-card">
+          <div class="author-bio-avatar">
+            <% if(article.author_image) { %><img src="<%= img(article.author_image, 140) %>" alt="<%= article.author_name %>" width="70" height="70" loading="lazy"><% } else { %><span><%= article.author_name.charAt(0) %></span><% } %>
+          </div>
+          <div class="author-bio-info">
+            <h4><%= article.author_name %></h4>
+            <% if(article.author_bio) { %><p><%= article.author_bio %></p><% } %>
+            <a href="/author/<%= article.author_slug %>" class="author-bio-link">View all articles <i class="fas fa-arrow-right"></i></a>
+          </div>
+        </div>
+        <% } %>
+
+        <% if(relatedArticles && relatedArticles.length > 0) { %>
+        <section class="related-articles">
+          <h3 class="section-subtitle">Related Articles</h3>
+          <div class="articles-grid articles-grid--3">
+            <% relatedArticles.forEach(function(ra) { %>
+            <a href="/article/<%= ra.slug %>" class="article-card">
+              <div class="article-card-img">
+                <% if(ra.featured_image) { %><%- include('../partials/img', { src: ra.featured_image, alt: ra.featured_image_alt || ra.title, w: 480, ratio: '16/10', sizes: '(max-width: 640px) 100vw, 280px' }) %><% } else { %><div class="article-card-img-placeholder"><i class="fas fa-newspaper"></i></div><% } %>
+                <% if(ra.category_name) { %><span class="article-card-cat" style="background:<%= ra.color || '#e63946' %>"><%= ra.category_name %></span><% } %>
+              </div>
+              <div class="article-card-body">
+                <h4 class="article-card-title"><%= ra.title %></h4>
+                <div class="article-card-meta"><span><%= timeAgo(ra.published_at) %></span></div>
+              </div>
+            </a>
+            <% }) %>
+          </div>
+        </section>
+        <% } %>
+
+        <% if(commentsOn) { %>
+        <section class="comments-section" id="comments">
+          <% if(comments && comments.length > 0) { %>
+          <h3 class="section-subtitle">Comments (<%= comments.length %>)</h3>
+          <div class="comment-list">
+            <% comments.forEach(function(c) { %>
+            <div class="comment-item">
+              <div class="comment-avatar"><%= (c.author_name || '?').charAt(0).toUpperCase() %></div>
+              <div class="comment-body">
+                <div class="comment-header"><strong><%= c.author_name %></strong><span style="font-size:12px;opacity:.6;"><%= timeAgo(c.created_at) %></span></div>
+                <p><%= c.content %></p>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+          <% } %>
+          <h3 class="section-subtitle">Leave a Comment</h3>
+          <p style="font-size:13px;opacity:.7;margin:-.5rem 0 1rem;">Comments are reviewed before they appear. Your email is never published.</p>
+          <form action="/api/comments" method="POST" class="comment-form">
+            <input type="hidden" name="article_id" value="<%= article.id %>">
+            <div class="form-row">
+              <div class="form-group"><label for="c_name">Name *</label><input type="text" id="c_name" name="author_name" class="form-control" required autocomplete="name"></div>
+              <div class="form-group"><label for="c_email">Email *</label><input type="email" id="c_email" name="author_email" class="form-control" required autocomplete="email"></div>
+            </div>
+            <div class="form-group"><label for="c_content">Comment *</label><textarea id="c_content" name="content" class="form-control" rows="5" required></textarea></div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Submit Comment</button>
+          </form>
+        </section>
+        <% } %>
+      </div>
+
+      <aside class="sidebar">
+        <div class="sidebar-widget sidebar-widget--newsletter">
+          <div class="widget-header"><h3 class="widget-title"><i class="fas fa-envelope"></i> Newsletter</h3></div>
+          <div class="widget-body">
+            <p>Get the latest automotive news in your inbox!</p>
+            <form action="/newsletter/subscribe" method="POST" class="newsletter-form">
+              <input type="email" name="email" placeholder="Your email" required aria-label="Email address" autocomplete="email">
+              <button type="submit">Subscribe</button>
+            </form>
+          </div>
+        </div>
+        <div class="sidebar-widget">
+          <div class="widget-header"><h3 class="widget-title"><i class="fas fa-fire"></i> Trending</h3></div>
+          <div class="widget-body">
+            <% if(trending && trending.length > 0) { trending.forEach(function(art, i) { %>
+            <div class="trending-item">
+              <span class="trending-rank"><%= i+1 %></span>
+              <div class="trending-info">
+                <a href="/article/<%= art.slug %>" class="trending-title"><%= art.title %></a>
+                <div class="trending-meta"><span><%= timeAgo(art.published_at) %></span></div>
+              </div>
+            </div>
+            <% }) } %>
+          </div>
+        </div>
+        <%- include('../partials/ad', { ad: ads && ads.sidebar_top, wrapClass: 'sidebar-widget', imgStyle: 'width:100%;border-radius:8px;' }) %>
+        <div class="sidebar-widget">
+          <div class="widget-header"><h3 class="widget-title"><i class="fas fa-folder"></i> Categories</h3></div>
+          <div class="widget-body">
+            <% if(categories && categories.length > 0) { categories.forEach(function(c) { %>
+            <a href="/category/<%= c.slug %>" class="sidebar-category-item" style="border-left-color:<%= c.color || '#e63946' %>">
+              <span><%= c.name %></span><span class="sidebar-category-count"><%= c.article_count || 0 %></span>
+            </a>
+            <% }) } %>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</article>

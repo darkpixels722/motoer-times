@@ -1,0 +1,22 @@
+﻿<div class="error-page">
+  <div class="container">
+    <div class="error-content">
+      <div class="error-number">404</div>
+      <div class="error-icon"><i class="fas fa-car-burst"></i></div>
+      <h1 class="error-title">Page Not Found</h1>
+      <p class="error-desc">Looks like this page took a wrong turn. The content you're looking for doesn't exist or has been moved.</p>
+      <div class="error-actions">
+        <a href="/" class="btn btn-primary"><i class="fas fa-home"></i> Back to Home</a>
+        <a href="/search" class="btn btn-outline"><i class="fas fa-search"></i> Search Articles</a>
+      </div>
+      <div class="error-categories">
+        <p>Or browse our categories:</p>
+        <div class="error-cat-links">
+          <% if(categories && categories.length > 0) { categories.slice(0,8).forEach(function(c) { %>
+          <a href="/category/<%= c.slug %>" class="category-badge" style="background:<%= c.color || '#e63946' %>"><%= c.name %></a>
+          <% }) } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

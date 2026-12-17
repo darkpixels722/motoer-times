@@ -1,0 +1,65 @@
+<div class="page-header">
+  <div class="page-header-content">
+    <h1 class="page-title"><i class="fas fa-home"></i> Homepage Control</h1>
+    <p class="page-subtitle">Choose which stories lead the homepage. Empty slots fill automatically with the latest or most-read articles.</p>
+  </div>
+  <div class="page-header-actions"><a href="/" target="_blank" class="btn btn-outline"><i class="fas fa-arrow-up-right-from-square"></i> View Homepage</a></div>
+</div>
+<div class="homepage-control-grid">
+  <div class="card">
+    <div class="card-header"><h3><i class="fas fa-star"></i> Featured Story Slots</h3></div>
+    <div class="card-body">
+      <% if (!publishedArticles.length) { %>
+        <div class="empty-state" style="padding:1.5rem;"><i class="fas fa-newspaper"></i><p>Publish an article first, then you can feature it here.</p></div>
+      <% } %>
+      <form action="/admin/homepage/slots" method="POST">
+        <% var lastGroup = null; slotDefs.forEach(function(slot) { var cur = slotMap[slot.key] || {}; %>
+          <% if (slot.group !== lastGroup) { lastGroup = slot.group; %>
+            <h3 class="section-title"><%= slot.group === 'hero' ? 'Hero Section' : 'Trending Sidebar' %></h3>
+            <% if (slot.group === 'trending') { %><span class="form-hint" style="margin:-8px 0 8px;">Pinned stories show first; the rest of the list fills with the most-viewed articles.</span><% } %>
+          <% } %>
+          <div class="slot-row">
+            <% if (cur.featured_image && cur.status === 'published') { %><img class="slot-thumb" src="<%= cur.featured_image %>" alt=""><% } else { %><span class="slot-thumb"><i class="fas fa-image"></i></span><% } %>
+            <div class="form-group">
+              <label for="slot_<%= slot.key %>"><%= slot.label %></label>
+              <select id="slot_<%= slot.key %>" name="<%= slot.key %>" class="form-control">
+                <option value="">— Automatic —</option>
+                <% publishedArticles.forEach(function(a) { %>
+                  <option value="<%= a.id %>" <%= cur.article_id == a.id ? 'selected' : '' %>><%= a.title.length > 80 ? a.title.substring(0, 80) + '…' : a.title %><%= a.cat_name ? ' · ' + a.cat_name : '' %></option>
+                <% }) %>
+              </select>
+              <% if (cur.article_id && cur.status !== 'published') { %><span class="form-hint text-warning">The article in this slot is no longer published, so the slot is filling automatically.</span><% } %>
+            </div>
+          </div>
+        <% }) %>
+        <div class="form-actions" style="margin-top:20px;"><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Layout</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3><i class="fas fa-bolt"></i> Breaking News Ticker</h3></div>
+    <div class="card-body">
+      <form action="/admin/homepage/breaking-news" method="POST" style="margin-bottom:1.5rem;">
+        <div class="form-group"><label for="bn_text">Headline *</label><input type="text" id="bn_text" name="text" class="form-control" maxlength="300" placeholder="e.g. Tesla unveils new Model Y" required></div>
+        <div class="form-group"><label for="bn_url">Link (optional)</label><input type="text" id="bn_url" name="url" class="form-control" placeholder="/article/your-article-slug"></div>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add to Ticker</button>
+      </form>
+      <% if (breakingNews.length) { %>
+        <h3 class="section-title">Current Items</h3>
+        <% breakingNews.forEach(function(bn, i) { %>
+        <div class="breaking-news-admin-item <%= bn.is_active ? '' : 'is-off' %>">
+          <span class="<%= bn.is_active ? 'active-dot' : 'inactive-dot' %>" title="<%= bn.is_active ? 'Showing' : 'Hidden' %>"></span>
+          <div class="bn-text"><%= bn.text %><% if (bn.url) { %><small><%= bn.url %></small><% } %></div>
+          <form method="POST" action="/admin/homepage/breaking-news/<%= bn.id %>/move"><input type="hidden" name="dir" value="up"><button type="submit" class="btn-icon btn-icon-xs" title="Move up" <%= i === 0 ? 'disabled' : '' %>><i class="fas fa-arrow-up"></i></button></form>
+          <form method="POST" action="/admin/homepage/breaking-news/<%= bn.id %>/move"><input type="hidden" name="dir" value="down"><button type="submit" class="btn-icon btn-icon-xs" title="Move down" <%= i === breakingNews.length - 1 ? 'disabled' : '' %>><i class="fas fa-arrow-down"></i></button></form>
+          <form method="POST" action="/admin/homepage/breaking-news/<%= bn.id %>/toggle"><button type="submit" class="btn-icon btn-icon-xs" title="<%= bn.is_active ? 'Hide' : 'Show' %>"><i class="fas <%= bn.is_active ? 'fa-eye-slash' : 'fa-eye' %>"></i></button></form>
+          <form method="POST" action="/admin/homepage/breaking-news/<%= bn.id %>?_method=DELETE" onsubmit="return confirm('Remove this item from the ticker?')"><button type="submit" class="btn-icon btn-icon-xs btn-icon--danger" title="Remove"><i class="fas fa-times"></i></button></form>
+        </div>
+        <% }) %>
+      <% } else { %>
+        <p class="text-muted">The ticker is empty, so it's hidden on the site.</p>
+      <% } %>
+    </div>
+  </div>
+</div>

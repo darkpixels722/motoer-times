@@ -1,0 +1,52 @@
+﻿<div class="author-page">
+  <div class="author-hero">
+    <div class="container">
+      <div class="author-hero-content">
+        <div class="author-hero-avatar">
+          <% if(author.profile_image) { %><img src="<%= img(author.profile_image, 200) %>" alt="<%= author.name %>" width="100" height="100"><% } else { %><span><%= author.name.charAt(0) %></span><% } %>
+        </div>
+        <div class="author-hero-info">
+          <h1 class="author-hero-name"><%= author.name %></h1>
+          <% if(author.email) { %><p class="author-hero-email"><i class="fas fa-envelope"></i> <%= author.email %></p><% } %>
+          <% if(author.bio) { %><p class="author-hero-bio"><%= author.bio %></p><% } %>
+          <div class="author-hero-social">
+            <% if(author.twitter) { %><a href="<%= author.twitter %>" target="_blank" class="social-btn social-btn--sm"><i class="fab fa-x-twitter"></i></a><% } %>
+            <% if(author.instagram) { %><a href="<%= author.instagram %>" target="_blank" class="social-btn social-btn--sm"><i class="fab fa-instagram"></i></a><% } %>
+            <% if(author.facebook) { %><a href="<%= author.facebook %>" target="_blank" class="social-btn social-btn--sm"><i class="fab fa-facebook-f"></i></a><% } %>
+            <% if(author.linkedin) { %><a href="<%= author.linkedin %>" target="_blank" class="social-btn social-btn--sm"><i class="fab fa-linkedin-in"></i></a><% } %>
+          </div>
+          <p class="author-hero-stats"><strong><%= total || 0 %></strong> articles published</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="container" style="padding-top:3rem; padding-bottom:4rem;">
+    <h2 class="section-subtitle">Articles by <%= author.name %></h2>
+    <% if(articles && articles.length > 0) { %>
+    <div class="articles-grid articles-grid--3">
+      <% articles.forEach(function(art) { %>
+      <a href="/article/<%= art.slug %>" class="article-card">
+        <div class="article-card-img">
+          <% if(art.featured_image) { %><%- include('../partials/img', { src: art.featured_image, alt: art.featured_image_alt || art.title, w: 600, ratio: '16/10', sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px' }) %><% } else { %><div class="article-card-img-placeholder"><i class="fas fa-newspaper"></i></div><% } %>
+          <% if(art.category_name) { %><span class="article-card-cat" style="background:<%= art.color || '#e63946' %>"><%= art.category_name %></span><% } %>
+        </div>
+        <div class="article-card-body">
+          <h3 class="article-card-title"><%= art.title %></h3>
+          <% if(art.excerpt) { %><p class="article-card-excerpt"><%= truncate(art.excerpt, 120) %></p><% } %>
+          <div class="article-card-meta"><span><%= timeAgo(art.published_at) %></span><% if(isOn(settings.show_reading_time)) { %><span><i class="far fa-clock"></i> <%= art.reading_time || 5 %> min</span><% } %></div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% if(pagination && pagination.totalPages > 1) { %>
+    <nav class="pagination-nav">
+      <% for(let p = Math.max(1, pagination.currentPage - 3); p <= Math.min(pagination.totalPages, pagination.currentPage + 3); p++) { %>
+      <a href="/author/<%= author.slug %>?page=<%= p %>" class="page-btn <%= pagination.currentPage === p ? 'active' : '' %>"><%= p %></a>
+      <% } %>
+    </nav>
+    <% } %>
+    <% } else { %>
+    <div class="empty-state-public"><i class="fas fa-newspaper"></i><h2>No articles yet</h2></div>
+    <% } %>
+  </div>
+</div>

@@ -1,0 +1,119 @@
+<%
+  var actionIcons = { created: 'fa-plus', updated: 'fa-pen', submitted: 'fa-paper-plane', approved: 'fa-check', published: 'fa-globe', rejected: 'fa-xmark', unpublished: 'fa-eye-slash' };
+  var maxMonth = Math.max.apply(null, chartData.map(function(m) { return m.count; }).concat([1]));
+%>
+<div class="page-header">
+  <div class="page-header-content">
+    <h1 class="page-title"><i class="fas fa-chart-line"></i> Dashboard</h1>
+    <p class="page-subtitle">Welcome back, <%= user.full_name %>!<%= isSuperAdmin ? '' : ' These numbers cover your own articles.' %></p>
+  </div>
+  <div class="page-header-actions"><a href="/admin/articles/new" class="btn btn-primary"><i class="fas fa-plus"></i> New Article</a></div>
+</div>
+
+<div class="stats-grid">
+  <a href="/admin/articles" class="stat-card stat-card--primary"><div class="stat-icon"><i class="fas fa-newspaper"></i></div><div class="stat-info"><span class="stat-value"><%= stats.totalArticles.toLocaleString('en-US') %></span><span class="stat-label">Total Articles</span></div></a>
+  <a href="/admin/articles?status=published" class="stat-card stat-card--success"><div class="stat-icon"><i class="fas fa-globe"></i></div><div class="stat-info"><span class="stat-value"><%= stats.publishedArticles.toLocaleString('en-US') %></span><span class="stat-label">Published</span></div></a>
+  <a href="/admin/articles?status=submitted" class="stat-card stat-card--warning"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-info"><span class="stat-value"><%= stats.pendingArticles %></span><span class="stat-label">Pending Review</span></div></a>
+  <a href="/admin/articles?status=draft" class="stat-card"><div class="stat-icon"><i class="fas fa-file-pen"></i></div><div class="stat-info"><span class="stat-value"><%= stats.draftArticles %></span><span class="stat-label">Drafts</span></div></a>
+  <a href="/admin/analytics" class="stat-card stat-card--info"><div class="stat-icon"><i class="fas fa-eye"></i></div><div class="stat-info"><span class="stat-value"><%= stats.totalViews.toLocaleString('en-US') %></span><span class="stat-label">Total Views</span></div></a>
+  <% if (isSuperAdmin) { %>
+  <a href="/admin/inquiries?status=new" class="stat-card stat-card--danger"><div class="stat-icon"><i class="fas fa-envelope"></i></div><div class="stat-info"><span class="stat-value"><%= stats.newInquiries %></span><span class="stat-label">New Inquiries</span></div></a>
+  <% } %>
+  <a href="/admin/comments" class="stat-card stat-card--warning"><div class="stat-icon"><i class="fas fa-comments"></i></div><div class="stat-info"><span class="stat-value"><%= stats.pendingComments %></span><span class="stat-label">Comments to Review</span></div></a>
+  <div class="stat-card"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-info"><span class="stat-value"><%= stats.totalSubscribers.toLocaleString('en-US') %></span><span class="stat-label">Subscribers</span></div></div>
+</div>
+
+<div class="dashboard-grid">
+  <div style="display:flex;flex-direction:column;gap:20px;min-width:0;">
+    <div class="dashboard-card">
+      <div class="card-header"><h3><i class="fas fa-newspaper"></i> Recently Updated Articles</h3><a href="/admin/articles" class="card-link">View All</a></div>
+      <div class="card-body" style="padding:0;">
+        <% if (recentArticles.length > 0) { %>
+        <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+          <tbody>
+            <% recentArticles.forEach(function(a) { %>
+            <tr data-href="/admin/articles/<%= a.id %>/edit">
+              <td><a href="/admin/articles/<%= a.id %>/edit" class="table-link"><%= truncate(a.title, 60) %></a><% if (isSuperAdmin && a.creator_name) { %><br><small class="text-muted">by <%= a.creator_name %></small><% } %></td>
+              <td><span class="badge badge-category" style="background:<%= a.color || '#666' %>20;color:<%= a.color || '#666' %>"><%= a.category_name || '—' %></span></td>
+              <td><span class="status-badge status-<%= a.status %>"><%= a.status %></span></td>
+              <td class="text-muted" style="white-space:nowrap;"><%= timeAgo(a.updated_at) %></td>
+              <td><div class="table-actions">
+                <a href="/admin/articles/<%= a.id %>/edit" class="btn-icon" title="Edit"><i class="fas fa-pen"></i></a>
+                <% if (a.status === 'published') { %><a href="/article/<%= a.slug %>" target="_blank" class="btn-icon" title="View on site"><i class="fas fa-arrow-up-right-from-square"></i></a><% } %>
+              </div></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+        <% } else { %>
+        <div class="empty-state" style="padding:2rem;"><i class="fas fa-newspaper"></i><p>No articles yet. <a href="/admin/articles/new">Write your first article</a></p></div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="dashboard-card">
+      <div class="card-header"><h3><i class="fas fa-chart-column"></i> Articles Published — Last 6 Months</h3></div>
+      <div class="card-body">
+        <div class="bar-chart">
+          <% chartData.forEach(function(m) { %>
+          <div class="bar-chart-col">
+            <span class="bar-chart-value"><%= m.count %></span>
+            <div class="bar-chart-bar" style="height:<%= Math.round(m.count / maxMonth * 100) %>%"></div>
+            <span class="bar-chart-label"><%= m.month %></span>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dashboard-sidebar-cards">
+    <div class="dashboard-card">
+      <div class="card-header"><h3><i class="fas fa-fire"></i> Most Read</h3><a href="/admin/analytics" class="card-link">Analytics</a></div>
+      <div class="card-body" style="padding:0;">
+        <% if (topArticles.length > 0) { topArticles.forEach(function(a, i) { %>
+        <div class="top-article-item">
+          <span class="top-rank">#<%= i + 1 %></span>
+          <div class="top-article-info">
+            <a href="/admin/articles/<%= a.id %>/edit" class="top-article-title"><%= truncate(a.title, 55) %></a>
+            <span class="top-article-views"><i class="fas fa-eye"></i> <%= (a.views || 0).toLocaleString('en-US') %></span>
+          </div>
+        </div>
+        <% }) } else { %><div class="empty-state" style="padding:1.5rem;"><i class="fas fa-chart-bar"></i><p>No views yet.</p></div><% } %>
+      </div>
+    </div>
+
+    <div class="dashboard-card">
+      <div class="card-header"><h3><i class="fas fa-clock-rotate-left"></i> Recent Activity</h3></div>
+      <div class="card-body" style="padding:0;">
+        <% if (activityLog.length > 0) { activityLog.forEach(function(l) { %>
+        <div class="activity-item">
+          <span class="activity-icon"><i class="fas <%= actionIcons[l.action] || 'fa-circle' %>"></i></span>
+          <div style="min-width:0;">
+            <strong><%= l.user_name || 'Someone' %></strong> <%= l.action %>
+            <% if (l.article_id && l.article_title) { %><a href="/admin/articles/<%= l.article_id %>/edit" class="table-link"><%= truncate(l.article_title, 45) %></a><% } %>
+            <small><%= timeAgo(l.created_at) %></small>
+          </div>
+        </div>
+        <% }) } else { %><div class="empty-state" style="padding:1.5rem;"><i class="fas fa-clock-rotate-left"></i><p>No activity yet.</p></div><% } %>
+      </div>
+    </div>
+
+    <% if (isSuperAdmin) { %>
+    <div class="dashboard-card">
+      <div class="card-header"><h3><i class="fas fa-envelope"></i> Recent Inquiries</h3><a href="/admin/inquiries" class="card-link">View All</a></div>
+      <div class="card-body" style="padding:0;">
+        <% if (recentInquiries.length > 0) { recentInquiries.forEach(function(inq) { %>
+        <a href="/admin/inquiries/<%= inq.id %>" class="inquiry-item" style="color:inherit;">
+          <div class="inquiry-info"><strong><%= inq.name %></strong><span><%= inq.subject ? truncate(inq.subject, 40) : 'No subject' %></span></div>
+          <span class="status-badge status-<%= inq.status %>"><%= inq.status %></span>
+        </a>
+        <% }) } else { %><div class="empty-state" style="padding:1.5rem;"><i class="fas fa-envelope"></i><p>No inquiries yet.</p></div><% } %>
+      </div>
+    </div>
+    <% } %>
+  </div>
+</div>

@@ -1,0 +1,46 @@
+<div class="page-header">
+  <div class="page-header-content"><h1 class="page-title"><i class="fas fa-rectangle-ad"></i> <%=typeof ad!=='undefined'&&ad?'Edit Advertisement':'New Advertisement'%></h1></div>
+  <div class="page-header-actions"><a href="/admin/advertisements" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a></div>
+</div>
+<div class="card" style="max-width:700px;">
+  <div class="card-body">
+    <form action="<%=typeof ad!=='undefined'&&ad?'/admin/advertisements/'+ad.id+'/edit':'/admin/advertisements'%>" method="POST" enctype="multipart/form-data">
+      <div class="form-group"><label>Ad Name *</label><input type="text" name="name" class="form-control" value="<%=typeof ad!=='undefined'&&ad?ad.name:''%>" required></div>
+      <div class="form-group"><label>Position *</label>
+        <select name="position" class="form-control" required>
+          <% positions.forEach(function(pos) { %>
+            <option value="<%= pos.value %>" <%= typeof ad!=='undefined'&&ad&&ad.position===pos.value?'selected':'' %>><%= pos.label %></option>
+          <% }) %>
+          <% if (typeof ad!=='undefined' && ad && !positions.some(function(p){ return p.value === ad.position; })) { %>
+            <option value="<%= ad.position %>" selected><%= ad.position %> (legacy)</option>
+          <% } %>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Ad Banner Image</label>
+        <%if(typeof ad!=='undefined'&&ad&&ad.image_url){%>
+          <div style="margin-bottom:0.75rem;">
+            <img id="adImgPreview" src="<%=ad.image_url%>" style="display:block;max-width:320px;max-height:160px;object-fit:contain;border-radius:8px;border:1px solid var(--admin-border,#2e3748);">
+          </div>
+        <%} else {%>
+          <div id="adImgPreviewWrap" style="display:none;margin-bottom:0.75rem;">
+            <img id="adImgPreview" src="" style="display:block;max-width:320px;max-height:160px;object-fit:contain;border-radius:8px;border:1px solid var(--admin-border,#2e3748);">
+          </div>
+        <%}%>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <input type="file" name="image" id="adImageInput" class="form-control" accept="image/*" style="flex:1;">
+        </div>
+      </div>
+      <div class="form-group"><label>Link URL</label><input type="url" name="link_url" class="form-control" value="<%=typeof ad!=='undefined'&&ad?(ad.link_url||''):''%>" placeholder="https://..."></div>
+      <div class="form-group"><label>Alt Text</label><input type="text" name="alt_text" class="form-control" value="<%=typeof ad!=='undefined'&&ad?(ad.alt_text||''):''%>"></div>
+      <div class="form-group"><label>Custom HTML Code (optional)</label><textarea name="code" class="form-control" rows="4"><%=typeof ad!=='undefined'&&ad?(ad.code||''):''%></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Start Date</label><input type="date" name="start_date" class="form-control" value="<%=typeof ad!=='undefined'&&ad&&ad.start_date?ad.start_date.toString().substring(0,10):''%>"></div>
+        <div class="form-group"><label>End Date</label><input type="date" name="end_date" class="form-control" value="<%=typeof ad!=='undefined'&&ad&&ad.end_date?ad.end_date.toString().substring(0,10):''%>"></div>
+      </div>
+      <div class="form-group"><label class="checkbox-label"><input type="checkbox" name="is_active" value="1" <%=typeof ad==='undefined'||!ad||ad.is_active?'checked':''%>> Active</label></div>
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Advertisement</button>
+    </form>
+  </div>
+</div>

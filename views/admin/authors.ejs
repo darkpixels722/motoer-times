@@ -1,0 +1,30 @@
+<div class="page-header">
+  <div class="page-header-content">
+    <h1 class="page-title"><i class="fas fa-user-pen"></i> Authors</h1>
+    <p class="page-subtitle">Bylines shown on articles. Authors don't need a login.</p>
+  </div>
+  <div class="page-header-actions"><a href="/admin/authors/new" class="btn btn-primary"><i class="fas fa-plus"></i> New Author</a></div>
+</div>
+<% if (authors.length > 0) { %>
+<div class="authors-grid">
+  <% authors.forEach(function(a) { %>
+  <div class="author-card <%= a.is_active ? '' : 'is-inactive' %>">
+    <div class="author-card-avatar">
+      <% if (a.profile_image) { %><img src="<%= a.profile_image %>" alt="<%= a.name %>"><% } else { %><span><%= a.name.charAt(0).toUpperCase() %></span><% } %>
+    </div>
+    <div class="author-card-info">
+      <h4><%= a.name %></h4>
+      <p class="author-card-email"><%= a.email || 'No email' %></p>
+      <p class="author-card-articles"><%= a.article_count || 0 %> published article<%= a.article_count == 1 ? '' : 's' %><%= a.is_active ? '' : ' · inactive' %></p>
+    </div>
+    <div class="author-card-actions">
+      <a href="/admin/authors/<%= a.id %>/edit" class="btn btn-sm btn-outline"><i class="fas fa-pen"></i> Edit</a>
+      <a href="/author/<%= a.slug %>" target="_blank" class="btn btn-sm btn-ghost" title="View profile"><i class="fas fa-arrow-up-right-from-square"></i></a>
+      <form method="POST" action="/admin/authors/<%= a.id %>?_method=DELETE" onsubmit="return confirm('Delete this author? Their articles stay but lose the byline.')"><button type="submit" class="btn btn-sm btn-danger" title="Delete"><i class="fas fa-trash"></i></button></form>
+    </div>
+  </div>
+  <% }) %>
+</div>
+<% } else { %>
+<div class="card"><div class="empty-state"><i class="fas fa-user-pen"></i><h3>No authors yet</h3><p><a href="/admin/authors/new" class="btn btn-primary">Add Author</a></p></div></div>
+<% } %>

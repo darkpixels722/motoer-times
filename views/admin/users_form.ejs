@@ -1,0 +1,35 @@
+<div class="page-header">
+  <div class="page-header-content"><h1 class="page-title"><i class="fas fa-user-pen"></i> <%= editUser ? 'Edit User' : 'New User' %></h1></div>
+  <div class="page-header-actions"><a href="/admin/users" class="btn btn-outline"><i class="fas fa-arrow-left"></i> Back</a></div>
+</div>
+<div class="card" style="max-width:620px;"><div class="card-body">
+  <form action="<%= editUser ? '/admin/users/' + editUser.id + '?_method=PUT' : '/admin/users' %>" method="POST" autocomplete="off">
+    <div class="form-group"><label for="u_name">Full Name *</label><input type="text" id="u_name" name="full_name" class="form-control" value="<%= editUser ? editUser.full_name : '' %>" required></div>
+    <div class="form-row">
+      <div class="form-group"><label for="u_email">Email *</label><input type="email" id="u_email" name="email" class="form-control" value="<%= editUser ? editUser.email : '' %>" required></div>
+      <div class="form-group"><label for="u_username">Username *</label><input type="text" id="u_username" name="username" class="form-control" value="<%= editUser ? editUser.username : '' %>" pattern="[A-Za-z0-9_.\-]+" required></div>
+    </div>
+    <div class="form-group">
+      <label for="u_password"><%= editUser ? 'New Password' : 'Password *' %></label>
+      <input type="password" id="u_password" name="password" class="form-control" minlength="8" autocomplete="new-password" <%= editUser ? '' : 'required' %>>
+      <span class="form-hint"><%= editUser ? 'Leave blank to keep the current password.' : 'At least 8 characters. Share it with the user privately.' %></span>
+    </div>
+    <% if (!editUser || !isSelf) { %>
+    <div class="form-group"><label for="u_role">Role *</label>
+      <select id="u_role" name="role" class="form-control" required>
+        <option value="admin" <%= editUser && editUser.role === 'admin' ? 'selected' : '' %>>Admin — writes articles, sends them for approval</option>
+        <option value="super_admin" <%= editUser && editUser.role === 'super_admin' ? 'selected' : '' %>>Super Admin — full control of the site</option>
+      </select>
+    </div>
+    <% if (editUser) { %>
+    <div class="form-group"><label class="checkbox-label"><input type="checkbox" name="is_active" value="1" <%= editUser.is_active ? 'checked' : '' %>> Active (can sign in)</label></div>
+    <% } %>
+    <% } else { %>
+    <p class="form-hint" style="margin-bottom:16px;">You can't change your own role or deactivate yourself.</p>
+    <% } %>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> <%= editUser ? 'Save Changes' : 'Create User' %></button>
+      <a href="/admin/users" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div></div>

@@ -1,0 +1,9 @@
+<%# Responsive <img>: right-sized Cloudinary/Unsplash URLs, srcset, fixed box (no layout shift).
+    Params: src, alt, w (base width), ratio ("16/10"), sizes, eager (bool), cls %>
+<%
+  const _w = typeof w !== 'undefined' ? w : 600;
+  const _ratio = (typeof ratio !== 'undefined' ? ratio : '16/10').split('/').map(Number);
+  const _h = Math.round(_w * (_ratio[1] / _ratio[0]));
+  const _set = srcset(src, [Math.round(_w * 0.6), _w, Math.round(_w * 1.5)]);
+  const _eager = typeof eager !== 'undefined' && eager;
+%><img src="<%= img(src, _w) %>"<% if (_set) { %> srcset="<%= _set %>" sizes="<%= typeof sizes !== 'undefined' ? sizes : '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw' %>"<% } %> alt="<%= alt || '' %>" width="<%= _w %>" height="<%= _h %>" loading="<%= _eager ? 'eager' : lazy %>" decoding="<%= _eager ? 'sync' : 'async' %>"<% if (_eager) { %> fetchpriority="high"<% } %><% if (typeof cls !== 'undefined' && cls) { %> class="<%= cls %>"<% } %>>

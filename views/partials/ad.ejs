@@ -1,0 +1,10 @@
+<%# Renders one advertisement (custom HTML code or linked banner image) and tracks clicks %>
+<% if (typeof ad !== 'undefined' && ad) { %>
+<div class="<%= typeof wrapClass !== 'undefined' ? wrapClass : '' %>" data-ad-id="<%= ad.id %>">
+  <% if (ad.code) { %><%- ad.code %><% } else if (ad.image_url) { %>
+  <a href="<%= ad.link_url || '#' %>" target="_blank" rel="noopener sponsored" class="ad-link">
+    <img src="<%= ad.image_url %>" alt="<%= ad.alt_text || 'Advertisement' %>" loading="lazy" decoding="async" style="<%= typeof imgStyle !== 'undefined' ? imgStyle : 'max-width:100%;' %>">
+  </a>
+  <% } %>
+</div>
+<% } %>

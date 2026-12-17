@@ -1,0 +1,99 @@
+<div id="mediaUploadOverlay" style="display:none;position:fixed;inset:0;background:rgba(244,245,247,0.9);z-index:9999;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(6px);">
+  <div style="background:#fff;border:1px solid #E2E5EA;border-radius:16px;padding:2.5rem 3rem;text-align:center;max-width:400px;width:90%;box-shadow:0 24px 64px rgba(16,24,40,0.15);">
+    <div style="width:54px;height:54px;border:4px solid #E2E5EA;border-top-color:#e53e3e;border-radius:50%;animation:mediaSpin 0.8s linear infinite;margin:0 auto 1.25rem;"></div>
+    <h3 style="color:#1F2430;margin:0 0 0.5rem;font-size:1.15rem;font-weight:700;">Uploading to Cloudinary…</h3>
+    <p style="color:#5F6B7A;margin:0;font-size:0.85rem;">Please wait while your media is being processed.</p>
+  </div>
+</div>
+<style>@keyframes mediaSpin{to{transform:rotate(360deg)}}</style>
+
+<div class="page-header">
+  <div class="page-header-content"><h1 class="page-title"><i class="fas fa-images"></i> Media Library</h1></div>
+  <div class="page-header-actions">
+    <button type="button" class="btn btn-primary" id="btnMediaUploadHeader">
+      <i class="fas fa-upload"></i> Upload
+    </button>
+  </div>
+</div>
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-body">
+    <form action="/admin/media/upload" method="POST" enctype="multipart/form-data" id="uploadForm">
+      <input type="file" id="uploadInput" name="media" accept="image/*" multiple style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;opacity:0;">
+    </form>
+    <div class="upload-drop-zone" id="dropZone" style="cursor:pointer;" onclick="document.getElementById('uploadInput').click()">
+      <i class="fas fa-cloud-upload-alt" style="font-size:2.5rem;color:var(--admin-primary,#e53e3e);margin-bottom:10px;"></i>
+      <p style="font-weight:600;font-size:1.05rem;margin-bottom:6px;">Drag &amp; drop images or <span style="color:var(--admin-primary,#e53e3e);text-decoration:underline;">browse computer</span></p>
+      <small style="color:var(--admin-text-dim);">JPG, PNG, GIF, WebP up to 10MB each</small>
+      <div style="margin-top:12px;">
+        <button type="button" class="btn btn-outline btn-sm" style="pointer-events:none;"><i class="fas fa-folder-open"></i> Select Files</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  (function() {
+    const upInput = document.getElementById('uploadInput');
+    const upForm = document.getElementById('uploadForm');
+    const headerBtn = document.getElementById('btnMediaUploadHeader');
+    const overlay = document.getElementById('mediaUploadOverlay');
+
+    if (headerBtn && upInput) {
+      headerBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        upInput.click();
+      });
+    }
+
+    if (upInput && upForm) {
+      upInput.addEventListener('change', function() {
+        if (this.files && this.files.length > 0) {
+          if (overlay) overlay.style.display = 'flex';
+          upForm.submit();
+        }
+      });
+    }
+
+    // Drag-and-drop on the drop zone
+    const dropZone = document.getElementById('dropZone');
+    if (dropZone && upInput && upForm) {
+      dropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.style.borderColor = 'var(--admin-primary, #e53e3e)';
+        this.style.background = 'rgba(229,62,62,0.06)';
+      });
+      dropZone.addEventListener('dragleave', function() {
+        this.style.borderColor = '';
+        this.style.background = '';
+      });
+      dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.style.borderColor = '';
+        this.style.background = '';
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          // Assign files to input and submit
+          const dt = new DataTransfer();
+          Array.from(e.dataTransfer.files).forEach(f => dt.items.add(f));
+          upInput.files = dt.files;
+          if (overlay) overlay.style.display = 'flex';
+          upForm.submit();
+        }
+      });
+    }
+  })();
+</script>
+<%if(media&&media.length>0){%>
+<div class="media-grid">
+  <%media.forEach(function(m){%>
+  <div class="media-item">
+    <div class="media-thumb">
+      <img src="<%=m.cloudinary_url%>" alt="<%=m.alt_text||m.original_name%>">
+      <div class="media-overlay">
+        <button class="btn-sm btn-outline" onclick="navigator.clipboard.writeText('<%=m.cloudinary_url%>').then(()=>alert('Copied!'))"><i class="fas fa-copy"></i> Copy</button>
+        <form method="POST" action="/admin/media/<%=m.id%>?_method=DELETE" style="display:inline" onsubmit="return confirm('Delete?')"><button type="submit" class="btn-sm btn-danger"><i class="fas fa-trash"></i></button></form>
+      </div>
+    </div>
+    <div class="media-info"><p class="media-name"><%=(m.original_name||m.filename||'').substring(0,25)%></p></div>
+  </div>
+  <%})%>
+</div>
+<%}else{%><div class="empty-state"><i class="fas fa-images"></i><h3>No media yet</h3></div><%}%>

@@ -1,0 +1,69 @@
+﻿<section class="search-page">
+  <div class="search-hero">
+    <div class="container">
+      <% if(typeof tag !== 'undefined' && tag) { %>
+      <h1 class="search-hero-title"><i class="fas fa-tag"></i> <%= heading %></h1>
+      <p class="search-query"><%= total || 0 %> articles tagged <strong><%= tag.name %></strong></p>
+      <% } else { %>
+      <h1 class="search-hero-title"><i class="fas fa-search"></i> Search Results</h1>
+      <% if(typeof q !== 'undefined' && q) { %>
+      <p class="search-query">Results for: <strong>"<%= q %>"</strong> &mdash; <%= total || 0 %> articles found</p>
+      <% } %>
+      <% } %>
+      <form action="/search" method="GET" class="search-hero-form">
+        <div class="search-input-wrap">
+          <input type="text" name="q" value="<%= typeof q !== 'undefined' ? q : '' %>" placeholder="Search articles, news, reviews..." class="search-input-lg" aria-label="Search" <%= typeof tag === 'undefined' ? 'autofocus' : '' %>>
+          <button type="submit" class="search-submit-btn"><i class="fas fa-search"></i></button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="container" style="padding-top:3rem; padding-bottom:4rem;">
+    <% if(typeof articles !== 'undefined' && articles && articles.length > 0) { %>
+    <div class="articles-list">
+      <% articles.forEach(function(art) { %>
+      <a href="/article/<%= art.slug %>" class="article-list-item">
+        <div class="article-list-img">
+          <% if(art.featured_image) { %><%- include('../partials/img', { src: art.featured_image, alt: art.featured_image_alt || art.title, w: 520, ratio: '16/10', sizes: '(max-width: 768px) 100vw, 260px' }) %><% } else { %><div class="article-card-img-placeholder"><i class="fas fa-newspaper"></i></div><% } %>
+        </div>
+        <div class="article-list-body">
+          <% if(art.category_name) { %><span class="category-badge" style="background:<%= art.color || '#e63946' %>"><%= art.category_name %></span><% } %>
+          <h2 class="article-list-title"><%= art.title %></h2>
+          <% if(art.excerpt) { %><p class="article-list-excerpt"><%= truncate(art.excerpt, 180) %></p><% } %>
+          <div class="article-card-meta">
+            <span><%= art.author_name || 'Motor Times' %></span>
+            <span><%= timeAgo(art.published_at) %></span>
+            <% if(isOn(settings.show_reading_time)) { %><span><i class="far fa-clock"></i> <%= art.reading_time || 5 %> min read</span><% } %>
+          </div>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+    <% if(pagination && pagination.totalPages > 1) { %>
+    <nav class="pagination-nav">
+      <% for(let p = Math.max(1, pagination.currentPage - 3); p <= Math.min(pagination.totalPages, pagination.currentPage + 3); p++) { %>
+      <a href="<%= typeof pageBaseUrl !== 'undefined' ? pageBaseUrl : '/search?q=' + encodeURIComponent(q || '') + '&' %>page=<%= p %>" class="page-btn <%= pagination.currentPage === p ? 'active' : '' %>"><%= p %></a>
+      <% } %>
+    </nav>
+    <% } %>
+    <% } else if(typeof q !== 'undefined' && q) { %>
+    <div class="empty-state-public">
+      <i class="fas fa-search"></i>
+      <h2>No results found</h2>
+      <p>We couldn't find any articles matching "<strong><%= q %></strong>"</p>
+      <p>Try different keywords or browse our categories below.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:1.5rem;">
+        <% if(categories && categories.length > 0) { categories.slice(0,6).forEach(function(c) { %>
+        <a href="/category/<%= c.slug %>" class="category-badge" style="background:<%= c.color || '#e63946' %>; padding:.5rem 1rem; font-size:.9rem;"><%= c.name %></a>
+        <% }) } %>
+      </div>
+    </div>
+    <% } else { %>
+    <div class="empty-state-public">
+      <i class="fas fa-search"></i>
+      <h2>Search Motor Times</h2>
+      <p>Enter keywords above to search our articles, news, and reviews.</p>
+    </div>
+    <% } %>
+  </div>
+</section>
